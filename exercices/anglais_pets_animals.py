@@ -8,7 +8,7 @@ DISPLAY_NAME = "Anglais : Pets and animals"
 import random
 from textwrap import dedent
 
-from .utils import show_lesson
+from .utils import ask_scored_choice, read_answer, quiz_session, show_lesson
 from .logger import log_result
 from .randomization import shuffled
 
@@ -130,19 +130,8 @@ def animals_quiz(num_questions: int = 5) -> tuple[int, int]:
         answer: str = question["answer"]  # type: ignore[assignment]
         print(f"\nQuestion {index}: {prompt}")
         random.shuffle(choices)
-        for number, choice in enumerate(choices, start=1):
-            print(f"  {number}. {choice}")
-        reply = input("Your answer (number): ").strip()
-        try:
-            choice_index = int(reply) - 1
-            selected = choices[choice_index]
-        except (ValueError, IndexError):
-            selected = ""
-        if selected == answer:
-            print(f"{GREEN}Great! {answer.title()} is correct.{RESET}")
+        if ask_scored_choice(choices, choices.index(answer)):
             score += 1
-        else:
-            print(f"{RED}Not quite. The correct answer was {answer}.{RESET}")
     total = len(questions)
     print(f"\nYou scored {score}/{total} on the quiz.\n")
     return score, total
@@ -156,7 +145,7 @@ def spelling_practice(words: list[str] | None = None) -> tuple[int, int]:
     print(f"{BOLD}🔤 Spelling bee: spell each animal correctly.{RESET}")
     score = 0
     for word in shuffled(words):
-        answer = input(
+        answer = read_answer(
             "Spell this animal (use letters with hyphens or spaces, e.g. c-a-t): "
             f"{word}: "
         ).strip().lower()
@@ -179,7 +168,7 @@ def translation_flashcards() -> None:
     print(f"{BOLD}📚 Bonus: translate these pets from French to English.{RESET}")
     sample = random.sample(PETS_TRANSLATIONS, k=min(5, len(PETS_TRANSLATIONS)))
     for french, english in sample:
-        reply = input(f"Comment dit-on « {french} » en anglais ? ").strip().lower()
+        reply = read_answer(f"Comment dit-on « {french} » en anglais ? ").strip().lower()
 
         acceptable = {english}
         if french == "tortue":
@@ -193,13 +182,13 @@ def translation_flashcards() -> None:
     print()
 
 
+@quiz_session
 def main() -> None:
     """Launch the pets lesson, quiz and spelling practice."""
 
     show_pets_lesson()
     quiz_score, quiz_total = animals_quiz()
     spell_score, spell_total = spelling_practice()
-    translation_flashcards()
 
     total_questions = quiz_total + spell_total
     total_score = quiz_score + spell_score
@@ -211,6 +200,7 @@ def main() -> None:
     print("Keep practising your favourite pet words every day!\n")
 
     log_result("anglais_pets_animals", final_percentage)
+    translation_flashcards()
 
 
 if __name__ == "__main__":

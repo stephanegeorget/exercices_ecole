@@ -16,6 +16,7 @@ from exercices import (
     geometrie_triangle_isocele_angles_image,
     hist_test,
     logger,
+    utils,
     math_association_facteurs_images,
 )
 from exercices import francais_passe_compose_terminaisons as grammar
@@ -44,7 +45,7 @@ class ScoreTest(unittest.TestCase):
             with (
                 self.subTest(module=module.__name__),
                 patch.object(
-                    module, "ask_choice_with_navigation", return_value=(None, [], True)
+                    utils, "ask_choice_with_navigation", return_value=(None, [], True)
                 ),
                 patch("builtins.input", side_effect=["1", "0"]),
             ):
@@ -81,7 +82,7 @@ class ScoreTest(unittest.TestCase):
             replies = correct + wrong + [correct[0], (None, [], True)]
             with (
                 self.subTest(module=module.__name__),
-                patch.object(module, "ask_choice_with_navigation", side_effect=replies),
+                patch.object(utils, "ask_choice_with_navigation", side_effect=replies),
                 patch("random.shuffle", list.reverse),
                 patch("builtins.input", side_effect=["1", "1", "1", "0"]),
             ):

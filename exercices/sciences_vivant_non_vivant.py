@@ -5,7 +5,7 @@ DISPLAY_NAME = "Sciences : Vivant, naturel ou fabriqué"
 
 import random
 
-from .utils import show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 from .logger import log_result
 
 GREEN = "\033[92m"
@@ -15,6 +15,7 @@ BOLD = "\033[1m"
 RESET = "\033[0m"
 
 
+@quiz_session
 def main() -> None:
     """Présente la leçon puis un quiz corrigé."""
 
@@ -65,17 +66,15 @@ Observe la cour, fais une liste des éléments et classe-les dans la bonne caté
     quiz_items = items.copy()
     random.shuffle(quiz_items)
 
-    print(f"{CYAN}{BOLD}✏️  Quiz : tape V, N ou F selon la catégorie !  ✏️{RESET}")
+    print("Quiz : choisis la catégorie de chaque élément.")
     score = 0
-    answers: dict[str, str] = {}
     for element, expected in quiz_items:
-        reply = input(f"{element} -> ").strip().upper()
-        answers[element] = reply
-        if reply == expected:
-            print(f"{GREEN}Bien joué ! ✅{RESET}")
+        print(element)
+        keys = list(categories)
+        random.shuffle(keys)
+        options = [categories[key] for key in keys]
+        if ask_scored_choice(options, keys.index(expected)):
             score += 1
-        else:
-            print(f"{RED}Oups ! ❌{RESET}")
 
     total = len(items)
     print(f"\n{BOLD}Corrections :{RESET}")

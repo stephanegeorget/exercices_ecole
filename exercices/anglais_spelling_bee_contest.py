@@ -7,7 +7,7 @@ DISPLAY_NAME = "Anglais : Spelling Bee Contest"
 
 import random
 
-from .utils import show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 from .logger import log_result
 
 GREEN = "\033[92m"
@@ -17,6 +17,7 @@ BOLD = "\033[1m"
 RESET = "\033[0m"
 
 
+@quiz_session
 def main() -> None:
     """Affiche la leçon bilingue et un quiz de conversation."""
 
@@ -199,27 +200,10 @@ def run_quiz(questions: list[dict[str, object]]) -> int:
 
         print(f"\n{BOLD}Question {idx}:{RESET} {prompt}")
 
-        labelled: list[tuple[str, str]] = []
         random.shuffle(options)
-        for option_idx, option in enumerate(options):
-            label = chr(ord("A") + option_idx)
-            labelled.append((label, option))
-            print(f"  {label}. {option}")
-
-        correct_option = question["options"][answer_index]
-        correct_letter = next(label for label, option in labelled if option == correct_option)
-
-        while True:
-            reply = input("Your answer (A, B, C…): ").strip().upper()
-            if any(reply == label for label, _ in labelled):
-                break
-            print("Choose one of the letters shown.")
-
-        if reply == correct_letter:
-            print(f"{GREEN}Correct! ✅{RESET}")
+        correct = question["options"][answer_index]
+        if ask_scored_choice(options, options.index(correct)):
             score += 1
-        else:
-            print(f"{RED}Not quite. The right answer was {correct_letter}.{RESET}")
 
     return score
 

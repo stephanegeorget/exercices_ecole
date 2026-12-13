@@ -6,7 +6,7 @@ DISPLAY_NAME = "Anglais : Alphabet et présentation"
 import random
 from textwrap import dedent
 
-from .utils import show_lesson
+from .utils import read_answer, quiz_session, show_lesson
 from .logger import log_result
 
 GREEN = "\033[92m"
@@ -121,7 +121,14 @@ def alphabet_quiz(num_questions: int = 8) -> tuple[int, int]:
     questions = random.sample(ALPHABET_CLUES, k=min(num_questions, len(ALPHABET_CLUES)))
     score = 0
     for letter, clue in questions:
-        answer = input(f"Quelle lettre correspond à cette description → {clue} ? ").strip().upper()
+        while True:
+            answer = read_answer(
+                f"Quelle lettre correspond à cette description → {clue} ? (ou « quitter ») ",
+                quit_key="quitter",
+            ).upper()
+            if len(answer) == 1 and "A" <= answer <= "Z":
+                break
+            print("Tape une seule lettre ou « quitter ».")
         if answer == letter:
             print(f"{GREEN}Yes! C'était bien la lettre {letter}.{RESET}")
             score += 1
@@ -140,7 +147,7 @@ def colors_quiz() -> tuple[int, int]:
     random.shuffle(items)
     score = 0
     for french, answers in items:
-        reply = input(f"Comment écrit-on la couleur « {french} » en anglais ? ").strip().lower()
+        reply = read_answer(f"Comment écrit-on la couleur « {french} » en anglais ? ").lower()
         if reply in answers:
             print(f"{GREEN}Parfait, {reply} est correct !{RESET}")
             score += 1
@@ -158,7 +165,7 @@ def personal_questions() -> dict[str, str]:
     print(f"{BOLD}🧍‍♀️ Exercice 3 : réponds aux questions sur toi{RESET}")
     responses: dict[str, str] = {}
     for question, key in PERSONAL_QUESTIONS:
-        responses[key] = input(f"{question} ").strip()
+        responses[key] = read_answer(f"{question} ").strip()
     print("Merci ! Continue avec le questionnaire.\n")
     return responses
 
@@ -169,11 +176,12 @@ def fill_form() -> dict[str, str]:
     print(f"{BOLD}📄 Exercice 4 : remplis le mini-formulaire en anglais{RESET}")
     filled: dict[str, str] = {}
     for label, key in FORM_FIELDS:
-        filled[key] = input(f"{label}: ").strip()
+        filled[key] = read_answer(f"{label}: ").strip()
     print("\nFormulaire complété, bravo !\n")
     return filled
 
 
+@quiz_session
 def main() -> None:
     """Run the lesson followed by the four activities."""
 

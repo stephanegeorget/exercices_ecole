@@ -8,7 +8,7 @@ DISPLAY_NAME = "Français : Imparfait de l'indicatif"
 
 from .logger import log_result
 from .randomization import shuffled
-from .utils import show_lesson
+from .utils import read_answer, quiz_session, show_lesson
 
 LESSON = """
 📚 **L'imparfait de l'indicatif**
@@ -110,9 +110,9 @@ def _inline_sentence_input(before: str, after: str, slot_width: int) -> str:
     if sys.stdout.isatty() and sys.stdin.isatty():
         print(f"{before}{slot}{after}", end="", flush=True)
         print(f"\033[{len(after) + len(slot)}D", end="", flush=True)
-        return input()
+        return read_answer()
 
-    return input(before)
+    return read_answer(before)
 
 
 def _ask_with_preview(question: dict[str, str], mode: str) -> str:
@@ -133,6 +133,7 @@ def _ask_with_preview(question: dict[str, str], mode: str) -> str:
     return _inline_sentence_input(before, after, len(base + ending) + 2)
 
 
+@quiz_session
 def _run_quiz(selected_groups: set[str], mode: str) -> None:
     active_questions = [q for q in QUESTIONS if q["group"] in selected_groups]
     if not active_questions:
@@ -149,7 +150,7 @@ def _run_quiz(selected_groups: set[str], mode: str) -> None:
 
     for index, question in enumerate(shuffled(active_questions), start=1):
         print(f"\nQuestion {index}/{total}")
-        print("Écris le verbe entre parenthèses à l'imparfait, puis appuie sur [ENTER].")
+        print("Écris le verbe entre parenthèses à l'imparfait, puis appuie sur Entrée (Q pour quitter).")
         raw_answer = _ask_with_preview(question, mode)
         answer = _normalise_text(raw_answer)
 
@@ -178,7 +179,7 @@ def main() -> None:
     while True:
         choice = _menu_choice(selected_groups, mode)
 
-        if choice == "0":
+        if choice.strip().lower() in {"0", "q"}:
             return
         if choice == "1":
             show_lesson(LESSON)

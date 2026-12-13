@@ -6,7 +6,7 @@ DISPLAY_NAME = "Français : Passé simple – terminaisons"
 
 from .logger import log_result
 from .randomization import shuffled
-from .utils import show_lesson
+from .utils import read_answer, quiz_session, show_lesson
 
 LESSON = """
 📚 **Rappel : conjuguer au passé simple**
@@ -157,17 +157,19 @@ QUESTIONS = [
 ]
 
 
+@quiz_session
 def main() -> None:
     """Affiche la leçon puis lance le quiz sur le passé simple."""
 
     show_lesson(LESSON)
+    print("Tape Q pour quitter le quiz.")
     print("Tape seulement la terminaison demandée (ex. `ai`, `is`, `ûtes`).")
     score = 0
     total = len(QUESTIONS)
     for index, question in enumerate(shuffled(QUESTIONS), start=1):
         print(f"\nQuestion {index} – {question['group']}")
         print(question["prompt"])
-        answer = input("Terminaison : ").strip().lower()
+        answer = read_answer("Terminaison : ").lower()
         valid = [ending.lower() for ending in question["ending"]]
         if answer in valid:
             print("✅ Bien joué !")

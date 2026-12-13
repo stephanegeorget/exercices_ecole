@@ -6,7 +6,7 @@ DISPLAY_NAME = "Français : Présent de l'impératif"
 
 from .logger import log_result
 from .randomization import shuffled, shuffled_choices
-from .utils import ask_choice_with_navigation, show_lesson
+from .utils import ask_scored_choice, read_answer, quiz_session, show_lesson
 
 LESSON = """
 📚 **Le présent de l'impératif : donner un ordre, un conseil ou une consigne**
@@ -232,6 +232,7 @@ def _normalise_answer(answer: str) -> str:
     return answer.strip().lower().replace("’", "'")
 
 
+@quiz_session
 def _run_quiz(
     questions: list[dict[str, object]], *, choices: list[str] | None = None
 ) -> None:
@@ -242,23 +243,12 @@ def _run_quiz(
         print(question["prompt"])
         if choices:
             options, correct_index = shuffled_choices(choices, question["answer"])
-            student, option_letters, quit_requested = ask_choice_with_navigation(options)
-            if quit_requested:
-                print("\nRetour au menu demandé. Fin de l'exercice.\n")
-                return
-            correct_text = options[correct_index]
-            correct_letter = option_letters[correct_index]
-            if student == correct_index:
-                print("✅ Bravo !")
+            if ask_scored_choice(options, correct_index):
                 score += 1
             else:
-                print(
-                    "❌ Pas tout à fait."
-                    f" ✅ Réponse attendue : {correct_letter}) {correct_text}"
-                )
                 print(f"ℹ️ {question['explanation']}")
         else:
-            answer = _normalise_answer(input("Ta réponse : "))
+            answer = _normalise_answer(read_answer("Ta réponse : "))
             valid = {_normalise_answer(item) for item in question["answers"]}
             if answer in valid:
                 print("✅ Bravo !")
@@ -292,11 +282,13 @@ def main() -> None:
 
     while True:
         choice = _display_exercise_menu()
-        if choice == "0":
+        if choice.strip().lower() in {"0", "q"}:
             break
 
         try:
             exercise_index = int(choice) - 1
+            if exercise_index < 0:
+                raise ValueError
             exercise = EXERCISES[exercise_index]
         except (ValueError, IndexError):
             print("Choix invalide.")

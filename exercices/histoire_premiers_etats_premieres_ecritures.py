@@ -7,7 +7,7 @@ import textwrap
 from .histoire_prehistoire_neolithique import ask_multi_choice, ask_single_choice, ask_true_false
 from .logger import log_result
 from .randomization import shuffled
-from .utils import show_lesson
+from .utils import quiz_session, show_lesson
 
 DISPLAY_NAME = "Histoire : Premiers États et premières écritures"
 
@@ -40,11 +40,12 @@ LESSON = textwrap.dedent(
 ).strip()
 
 
+@quiz_session
 def main() -> None:
     """Affiche la leçon puis lance le quiz de 40 questions."""
 
     show_lesson(LESSON)
-    print("\nPlace au quiz ! Réponds en tapant le numéro ou 'vrai/faux' selon les consignes.")
+    print("\nPlace au quiz !")
 
     score = 0
     for index, question in enumerate(shuffled(QUESTIONS), start=1):

@@ -7,7 +7,7 @@ from decimal import Decimal
 from itertools import combinations
 
 from .logger import log_result
-from .utils import ask_choice_with_navigation, show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 
 DISPLAY_NAME = "Maths : Associer astucieusement les facteurs (quiz fléché)"
 
@@ -123,20 +123,10 @@ def _shuffle_choices(correct_choice: str, distractors: list[str], rng: random.Ra
 
 def _ask_question(prompt: str, choices: list[str], answer_index: int) -> bool:
     print(f"\n{prompt}")
-    selected, _, wants_exit = ask_choice_with_navigation(choices)
-    if wants_exit:
-        raise KeyboardInterrupt
-    if selected is None or selected < 0:
-        print(f"{RED}Réponse invalide.{RESET}")
-        return False
-    ok = selected == answer_index
-    if ok:
-        print(f"{GREEN}Bravo, c'est correct !{RESET}")
-    else:
-        print(f"{RED}Ce n'est pas la meilleure association.{RESET}")
-    return ok
+    return ask_scored_choice(choices, answer_index)
 
 
+@quiz_session
 def main() -> None:
     lesson = f"""
 {CYAN}{BOLD}Associer astucieusement les facteurs (inspiré de la fiche en photo){RESET}

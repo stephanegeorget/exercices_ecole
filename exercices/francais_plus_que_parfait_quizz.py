@@ -6,7 +6,7 @@ DISPLAY_NAME = "Français : Plus-que-parfait (quiz)"
 
 from .logger import log_result
 from .randomization import shuffled, shuffled_choices
-from .utils import show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 
 LESSON = """
 📚 **Le plus-que-parfait**
@@ -89,13 +89,7 @@ QUESTIONS = [
 ]
 
 
-def _ask_choice() -> int | None:
-    raw = input("Ton choix (1, 2 ou 3) : ").strip()
-    if raw not in {"1", "2", "3"}:
-        return None
-    return int(raw)
-
-
+@quiz_session
 def main() -> None:
     show_lesson(LESSON)
     score = 0
@@ -105,26 +99,9 @@ def main() -> None:
         print(f"\nQuestion {index}/{total}")
         print(question["prompt"])
         choices, correct = shuffled_choices(question["choices"], question["answer"] - 1)
-        for choice_index, choice in enumerate(choices, start=1):
-            print(f"  {choice_index}. {choice}")
-
-        answer = _ask_choice()
-        if answer is None:
-            print("❌ Réponse invalide. Il faut taper 1, 2 ou 3.")
-            print(
-                f"ℹ️ Bonne réponse : {correct + 1}. {choices[correct]}"
-            )
-            print(f"ℹ️ {question['explanation']}")
-            continue
-
-        if answer == correct + 1:
-            print("✅ Bravo !")
+        if ask_scored_choice(choices, correct):
             score += 1
         else:
-            print("❌ Ce n'est pas la bonne réponse.")
-            print(
-                f"ℹ️ Bonne réponse : {correct + 1}. {choices[correct]}"
-            )
             print(f"ℹ️ {question['explanation']}")
 
     percentage = score / total * 100 if total else 0.0

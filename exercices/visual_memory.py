@@ -1,6 +1,7 @@
 """Short observation exercise using the shared picture viewer."""
 
 from .logger import log_result
+from .utils import choose_index, quiz_session
 from .randomization import shuffled, shuffled_choices
 from .picture_viewer import PictureViewer
 
@@ -13,6 +14,7 @@ ROUNDS = (
 )
 
 
+@quiz_session
 def main():
     print(f"\n{DISPLAY_NAME}")
     print("Mémorise la place des six formes. Une question suivra chaque image.")
@@ -22,25 +24,24 @@ def main():
     for number, (picture_id, position, options, answer) in enumerate(shuffled(ROUNDS), 1):
         options, correct = shuffled_choices(options, int(answer) - 1)
         title = f"Image {number}/{len(ROUNDS)}"
-        if input(f"\n{title} — Entrée pour voir l’image ou 0 pour quitter : ").strip() == "0":
-            return
+        while True:
+            command = input(f"\n{title} — Entrée pour voir l’image ou Q pour quitter : ").strip().lower()
+            if command in {"q", "0"}:
+                return
+            if not command:
+                break
+            print("Choix invalide. Réessaie.")
         while True:
             if not viewer.show(picture_id, seconds=SECONDS, title=title):
                 print("Impossible d’afficher l’image. Vérifie l’installation et l’accès à un écran.")
                 return
             print(f"Quelle forme était {position} ?")
-            for index, option in enumerate(options, 1):
-                print(f"{index}. {option}")
-            while True:
-                choice = input("1, 2 ou 3 pour répondre, R pour revoir, 0 pour quitter : ").strip().lower()
-                if choice in ("1", "2", "3", "r", "0"):
-                    break
-                print("Choix invalide.")
-            if choice == "0":
-                return
-            if choice != "r":
+            choice = choose_index(
+                [*options, "Revoir l’image (R)"], shortcuts={"r": len(options)}, exit_keys=("q", "0")
+            )
+            if choice != len(options):
                 break
-        if int(choice) - 1 == correct:
+        if choice == correct:
             score += 1
             print("Bravo !")
         else:

@@ -9,7 +9,7 @@ import random
 
 from .logger import log_result
 from .randomization import shuffled_choices
-from .utils import show_lesson
+from .utils import ask_scored_choice, read_answer, quiz_session, show_lesson
 
 LESSON = """
 📚 **Passé composé — version complète**
@@ -152,16 +152,12 @@ def _ask_item(item: dict[str, object]) -> bool:
 
     if fmt == "qcm":
         choices, correct = shuffled_choices(item["choices"], item["answer"] - 1)
-        for i, choice in enumerate(choices, start=1):
-            print(f"  {i}. {choice}")
-        raw = input("Ton choix (1/2/3) : ").strip()
-        if raw not in {"1", "2", "3"}:
-            print("❌ Réponse invalide (1, 2 ou 3 attendus).")
+        success = ask_scored_choice(choices, correct)
+        if not success:
             print(f"ℹ️ {item['explanation']}")
-            return False
-        success = int(raw) - 1 == correct
+        return success
     else:
-        answer = _normalize(input("Ta réponse : "))
+        answer = _normalize(read_answer("Ta réponse : "))
         expected = [_normalize(x) for x in item["expected"]]  # type: ignore[index]
         success = answer in expected
 
@@ -212,9 +208,12 @@ def _print_diagnostic(stats: dict[str, Counter]) -> None:
             print(f"- {skill}/{subskill} : {count} erreur(s)")
 
 
+@quiz_session
 def main() -> None:
     show_lesson(LESSON)
-    mode = input("Choisis le mode : (E)ntraînement ou É(v)aluation : ").strip().lower()
+    mode = read_answer("Choisis le mode : (E)ntraînement ou É(v)aluation (Q pour quitter) : ").lower()
+    while mode not in {"e", "v"}:
+        mode = read_answer("Choisis E, V ou Q pour quitter : ").lower()
 
     total_score = 0
     total_questions = 0

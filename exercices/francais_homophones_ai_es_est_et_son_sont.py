@@ -6,7 +6,7 @@ DISPLAY_NAME = "Français : ai/es/est/et et son/sont"
 
 from .logger import log_result
 from .randomization import shuffled, shuffled_choices
-from .utils import ask_choice_with_navigation, show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 
 LESSON = """
 📚 **Je veux écrire : ai / es / est / et**
@@ -205,6 +205,7 @@ EXERCISES = [
 ]
 
 
+@quiz_session
 def _run_exercise(exercise: dict[str, object]) -> tuple[int, int] | None:
     score = 0
     questions = exercise["questions"]
@@ -214,23 +215,9 @@ def _run_exercise(exercise: dict[str, object]) -> tuple[int, int] | None:
         print(f"\nQuestion {index}")
         print(question["prompt"])
         options, correct_index = shuffled_choices(choices, question["answer"])
-        student, option_letters, quit_requested = ask_choice_with_navigation(options)
-
-        if quit_requested:
-            print("\nRetour au menu demandé. Fin de l'exercice.\n")
-            return None
-
-        correct_letter = option_letters[correct_index]
-        correct_text = options[correct_index]
-
-        if student == correct_index:
-            print("✅ Bravo !")
+        if ask_scored_choice(options, correct_index):
             score += 1
         else:
-            print(
-                "❌ Pas tout à fait. "
-                f"Réponse attendue : {correct_letter}) {correct_text}"
-            )
             print(f"ℹ️ {question['explanation']}")
 
     return score, len(questions)
@@ -252,11 +239,13 @@ def main() -> None:
 
     while True:
         choice = _display_exercise_menu()
-        if choice == "0":
+        if choice.strip().lower() in {"0", "q"}:
             break
 
         try:
             exercise_index = int(choice) - 1
+            if exercise_index < 0:
+                raise ValueError
             exercise = EXERCISES[exercise_index]
         except (ValueError, IndexError):
             print("Choix invalide.")

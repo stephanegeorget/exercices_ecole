@@ -3,7 +3,7 @@
 import random
 
 from .logger import log_result
-from .utils import BOLD, CYAN, RESET, ask_choice_with_navigation, show_lesson
+from .utils import ask_scored_choice, quiz_session, BOLD, CYAN, RESET, show_lesson
 
 DISPLAY_NAME = "Musique : C'est quoi la musique ?"
 
@@ -117,6 +117,7 @@ QUESTIONS = (
 )
 
 
+@quiz_session
 def main() -> None:
     show_lesson(LESSON)
     print(f"\n{BOLD}Quiz de musique{RESET} — Dans ce quiz, la noire vaut un temps.")
@@ -128,19 +129,9 @@ def main() -> None:
         print(f"\n{BOLD}Question {i}/{total}{RESET}\n{prompt}")
         choices = [correct, *alternatives]
         random.shuffle(choices)
-        while True:
-            selected, _, quit_requested = ask_choice_with_navigation(choices)
-            if quit_requested:
-                return
-            if selected is not None and 0 <= selected < len(choices):
-                break
-            print("Choix invalide. Réessaie.")
-
-        if choices[selected] == correct:
+        if ask_scored_choice(choices, choices.index(correct)):
             score += 1
-            print(f"{BOLD}Bravo !{RESET}", explanation)
-        else:
-            print(f"Réponse attendue : {BOLD}{correct}{RESET}.", explanation)
+        print(explanation)
 
     print(f"\n{BOLD}Score final : {score}/{total}{RESET}")
     log_result("musique_cest_quoi", score / total * 100)

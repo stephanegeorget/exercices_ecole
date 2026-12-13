@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .utils import show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 from .logger import log_result
 from .randomization import shuffled, shuffled_question
 
@@ -326,31 +326,15 @@ def run_quiz() -> float:
         question = shuffled_question(question, "options")
         print(f"\n{BOLD}Question {idx}/{len(questions)}{RESET}")
         print(question["prompt"])
-        for option_index, option in enumerate(question["options"], start=1):
-            print(f"  {option_index}. {option}")
-        while True:
-            choice = input("Your answer (number): ").strip()
-            try:
-                selection = int(choice) - 1
-            except ValueError:
-                print("Enter the number of your choice.")
-                continue
-            if selection < 0 or selection >= len(question["options"]):
-                print("Choose a valid option number.")
-                continue
-            break
-        if selection == question["answer"]:
-            print("✅ Correct!")
+        if ask_scored_choice(question["options"], question["answer"]):
             score += 1
-        else:
-            correct_option = question["options"][question["answer"]]
-            print(f"❌ Not quite. Correct answer: {correct_option}")
 
     percentage = score / len(questions) * 100
     print(f"\n{BOLD}Final score: {score}/{len(questions)} ({percentage:.1f}%) {RESET}")
     return percentage
 
 
+@quiz_session
 def main() -> None:
     """Display the lesson then launch the quiz."""
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .utils import show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 from .logger import log_result
 from .randomization import shuffled, shuffled_question
 
@@ -15,6 +15,7 @@ RESET = "\033[0m"
 DISPLAY_NAME = "Géométrie : Cercles et disques"
 
 
+@quiz_session
 def main() -> None:
     """Affiche la leçon sur les cercles et disques puis lance un quiz."""
 
@@ -103,26 +104,15 @@ appartiennent au cercle de centre O et de rayon r.
         },
     ]
 
-    print("Réponds aux questions en choisissant le numéro de la bonne réponse :")
+    print("Choisis la bonne réponse :")
 
     score = 0
     for index, question in enumerate(shuffled(questions), start=1):
         question = shuffled_question(question)
         print(f"\nQuestion {index} : {question['prompt']}")
-        for choice_index, choice in enumerate(question["choices"], start=1):
-            print(f"  {choice_index}. {choice}")
-        try:
-            user_answer = int(input("Ta réponse : ")) - 1
-        except ValueError:
-            user_answer = -1
-        if user_answer == question["answer"]:
-            print(f"{GREEN}Bravo ! ✅{RESET}")
+        if ask_scored_choice(question["choices"], question["answer"]):
             score += 1
         else:
-            correct_choice = question["choices"][question["answer"]]
-            print(
-                f"{RED}Raté. La bonne réponse était : {question['answer'] + 1}. {correct_choice}. ❌{RESET}"
-            )
             print(f"{CYAN}Rappel : {question['explanation']}{RESET}")
 
     total = len(questions)

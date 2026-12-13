@@ -4,7 +4,7 @@ import textwrap
 
 DISPLAY_NAME = "Maths : Fractions et nombres décimaux"
 
-from .utils import ask_choice_with_navigation, format_fraction, show_lesson
+from .utils import ask_scored_choice, quiz_session, format_fraction, show_lesson
 from .logger import log_result
 from .randomization import shuffled, shuffled_question
 
@@ -15,6 +15,7 @@ BOLD = "\033[1m"
 RESET = "\033[0m"
 
 
+@quiz_session
 def main() -> None:
     """Affiche la leçon inspirée des documents fournis puis un quiz de 35 questions."""
 
@@ -374,23 +375,8 @@ Relis ces rappels, puis lance le quiz pour t'entraîner à reconnaître les déf
         else:
             print(f"\n{question_label}")
 
-        student, option_letters, quit_requested = ask_choice_with_navigation(q["choices"])
-        if quit_requested:
-            print("\nRetour au menu Mathématiques demandé. Fin du quiz.\n")
-            return
-        correct = q["answer"]
-        correct_text = q["choices"][correct]
-        correct_letter = option_letters[correct]
-        if student == correct:
-            print(f"{GREEN}Exact ! ✅{RESET}")
+        if ask_scored_choice(q["choices"], q["answer"]):
             score += 1
-        else:
-            correct_lines = str(correct_text).splitlines()
-            print(
-                f"{RED}Non, la bonne réponse était {correct_letter}) {correct_lines[0]} ❌{RESET}"
-            )
-            for extra_line in correct_lines[1:]:
-                print(f"{RED}   {extra_line}{RESET}")
 
     total = len(questions)
     print(f"\n{BOLD}Score final : {score}/{total}{RESET}")

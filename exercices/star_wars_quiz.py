@@ -6,6 +6,7 @@ from __future__ import annotations
 DISPLAY_NAME = "Culture : Star Wars I-III + IV (début)"
 
 from .logger import log_result
+from .utils import ask_scored_choice, quiz_session
 from .randomization import shuffled, shuffled_question
 
 
@@ -239,6 +240,7 @@ QUESTIONS = [
 ]
 
 
+@quiz_session
 def main() -> None:
     """Lance le quiz Star Wars."""
 
@@ -246,18 +248,8 @@ def main() -> None:
     for index, item in enumerate(shuffled(QUESTIONS), start=1):
         item = shuffled_question(item, "options")
         print(f"{index}. {item['question']}")
-        for idx, option in enumerate(item["options"], start=1):
-            print(f"{idx}. {option}")
-        choice = input("Votre réponse (1-3) : ").strip()
-        try:
-            answer = int(choice) - 1
-        except ValueError:
-            answer = -1
-        if answer == item["answer"]:
-            print("✅ Correct !")
+        if ask_scored_choice(item["options"], item["answer"]):
             score += 1
-        else:
-            print(f"❌ Mauvaise réponse : {item['options'][item['answer']]}")
         print(item["context"])
         print()
 
