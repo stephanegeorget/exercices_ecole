@@ -9,6 +9,9 @@
 
 ## Exercise architecture
 
+- Read [standard quiz scope](docs/quiz-migration.md) before migrating exercises. Use `QuizSession` only for independent single-choice rounds. It handles navigation, randomization, cancellation and score logging.
+- Leave specialized activities untouched during engine migrations, especially `francais_cloze_dictations` and `musique_notes_portee`. Skip any activity that would need special cases.
+
 - Before adding or revising a quiz, read a comparable exercise and the shared helpers in `exercices/utils.py` and `exercices/logger.py`. See `ocean_currents.py` for retries and `anglais_school_uniform.py` for shuffled choices.
 - Display lesson text with `show_lesson` or `scroll_text`. Use `ask_choice_with_navigation` for multiple-choice questions, including true/false, so students can move the highlight with the arrows, confirm with Enter, or quit with Q. Handle invalid input without counting it as an answer.
 - Use `ask_scored_choice` for standard feedback or `choose_index` for custom actions. Both use the shared selector. Use `CheckboxPrompt` for multiple answers and `read_answer` for written responses. Apply `@quiz_session` to the round or exercise that should return to its menu on cancellation.
