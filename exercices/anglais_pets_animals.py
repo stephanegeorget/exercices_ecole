@@ -10,6 +10,7 @@ from textwrap import dedent
 
 from .utils import show_lesson
 from .logger import log_result
+from .randomization import shuffled
 
 GREEN = "\033[92m"
 RED = "\033[91m"
@@ -154,7 +155,7 @@ def spelling_practice(words: list[str] | None = None) -> tuple[int, int]:
         words = SPELLING_WORDS
     print(f"{BOLD}🔤 Spelling bee: spell each animal correctly.{RESET}")
     score = 0
-    for word in words:
+    for word in shuffled(words):
         answer = input(
             "Spell this animal (use letters with hyphens or spaces, e.g. c-a-t): "
             f"{word}: "

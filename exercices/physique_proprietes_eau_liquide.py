@@ -5,6 +5,7 @@ DISPLAY_NAME = "Physique : Propriétés de l'eau liquide"
 
 from .utils import show_lesson
 from .logger import log_result
+from .randomization import shuffled, shuffled_question
 
 GREEN = "\033[92m"
 RED = "\033[91m"
@@ -77,7 +78,8 @@ c) Éprouvette graduée :
 
     print("Quiz : réponds à chaque question en choisissant le numéro de la bonne réponse.")
     score = 0
-    for i, q in enumerate(questions, start=1):
+    for i, q in enumerate(shuffled(questions), start=1):
+        q = shuffled_question(q)
         print(f"\nQuestion {i}: {q['question']}")
         for j, choice in enumerate(q["choices"], start=1):
             print(f"  {j}. {choice}")

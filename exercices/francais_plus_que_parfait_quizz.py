@@ -5,6 +5,7 @@ from __future__ import annotations
 DISPLAY_NAME = "Français : Plus-que-parfait (quiz)"
 
 from .logger import log_result
+from .randomization import shuffled, shuffled_choices
 from .utils import show_lesson
 
 LESSON = """
@@ -100,28 +101,29 @@ def main() -> None:
     score = 0
     total = len(QUESTIONS)
 
-    for index, question in enumerate(QUESTIONS, start=1):
+    for index, question in enumerate(shuffled(QUESTIONS), start=1):
         print(f"\nQuestion {index}/{total}")
         print(question["prompt"])
-        for choice_index, choice in enumerate(question["choices"], start=1):
+        choices, correct = shuffled_choices(question["choices"], question["answer"] - 1)
+        for choice_index, choice in enumerate(choices, start=1):
             print(f"  {choice_index}. {choice}")
 
         answer = _ask_choice()
         if answer is None:
             print("❌ Réponse invalide. Il faut taper 1, 2 ou 3.")
             print(
-                f"ℹ️ Bonne réponse : {question['answer']}. {question['choices'][question['answer'] - 1]}"
+                f"ℹ️ Bonne réponse : {correct + 1}. {choices[correct]}"
             )
             print(f"ℹ️ {question['explanation']}")
             continue
 
-        if answer == question["answer"]:
+        if answer == correct + 1:
             print("✅ Bravo !")
             score += 1
         else:
             print("❌ Ce n'est pas la bonne réponse.")
             print(
-                f"ℹ️ Bonne réponse : {question['answer']}. {question['choices'][question['answer'] - 1]}"
+                f"ℹ️ Bonne réponse : {correct + 1}. {choices[correct]}"
             )
             print(f"ℹ️ {question['explanation']}")
 

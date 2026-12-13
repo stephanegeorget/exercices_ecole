@@ -1,6 +1,7 @@
 """Exercices guidés (2, 3 et 4) autour des multiplications par 10, 100 et 1 000."""
 
 from .logger import log_result
+from .randomization import shuffled_question
 from .utils import ask_choice_with_navigation, show_lesson
 
 DISPLAY_NAME = "Maths : Exercices 2-3-4 guidés (raisonnement pas à pas)"
@@ -319,6 +320,7 @@ Prêt ? On déroule le raisonnement étape par étape.
 
     score = 0
     for i, q in enumerate(questions, start=1):
+        q = shuffled_question(q)
         print(f"\nQuestion {i}: {q['question']}")
         student, option_letters, quit_requested = ask_choice_with_navigation(q["choices"])
         if quit_requested:

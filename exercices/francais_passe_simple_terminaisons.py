@@ -5,6 +5,7 @@ from __future__ import annotations
 DISPLAY_NAME = "Français : Passé simple – terminaisons"
 
 from .logger import log_result
+from .randomization import shuffled
 from .utils import show_lesson
 
 LESSON = """
@@ -163,7 +164,7 @@ def main() -> None:
     print("Tape seulement la terminaison demandée (ex. `ai`, `is`, `ûtes`).")
     score = 0
     total = len(QUESTIONS)
-    for index, question in enumerate(QUESTIONS, start=1):
+    for index, question in enumerate(shuffled(QUESTIONS), start=1):
         print(f"\nQuestion {index} – {question['group']}")
         print(question["prompt"])
         answer = input("Terminaison : ").strip().lower()

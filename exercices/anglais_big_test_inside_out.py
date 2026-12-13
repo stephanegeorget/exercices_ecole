@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import random
-
 from .utils import show_lesson
 from .logger import log_result
+from .randomization import shuffled, shuffled_question
 
 DISPLAY_NAME = "English : Big test - Inside Out"
 
@@ -320,11 +319,11 @@ QUESTIONS = [
 def run_quiz() -> float:
     """Run the quiz and return the score percentage."""
 
-    questions = QUESTIONS.copy()
-    random.shuffle(questions)
+    questions = shuffled(QUESTIONS)
     score = 0
 
     for idx, question in enumerate(questions, start=1):
+        question = shuffled_question(question, "options")
         print(f"\n{BOLD}Question {idx}/{len(questions)}{RESET}")
         print(question["prompt"])
         for option_index, option in enumerate(question["options"], start=1):

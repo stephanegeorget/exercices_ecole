@@ -71,14 +71,18 @@ class ScoreTest(unittest.TestCase):
                 if module is francais_journal_chat_assassin
                 else module.EXERCISES
             )
-            correct = [
-                (q["answer"], list("abcdef"), False) for q in sections[0]["questions"]
-            ]
+            section = sections[0]
+            correct = []
+            for question in reversed(section["questions"]):
+                choices = question.get("choices") or section["choices"]
+                position = len(choices) - 1 - question["answer"]
+                correct.append((position, list("abcdef"), False))
             wrong = [((i + 1) % 2, letters, False) for i, letters, _ in correct]
             replies = correct + wrong + [correct[0], (None, [], True)]
             with (
                 self.subTest(module=module.__name__),
                 patch.object(module, "ask_choice_with_navigation", side_effect=replies),
+                patch("random.shuffle", list.reverse),
                 patch("builtins.input", side_effect=["1", "1", "1", "0"]),
             ):
                 module.main()

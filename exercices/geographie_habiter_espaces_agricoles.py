@@ -6,6 +6,7 @@ import textwrap
 
 from .histoire_prehistoire_neolithique import ask_single_choice, ask_true_false
 from .logger import log_result
+from .randomization import shuffled
 from .utils import show_lesson
 
 DISPLAY_NAME = "Géographie : Habiter les espaces agricoles à faibles densités"
@@ -67,7 +68,7 @@ def main() -> None:
     print("\nPlace au quiz ! Réponds en tapant le numéro ou 'v'/'f' selon les consignes.")
 
     score = 0
-    for index, question in enumerate(QUESTIONS, start=1):
+    for index, question in enumerate(shuffled(QUESTIONS), start=1):
         print("\n" + "=" * 70)
         print(f"Question {index}/{len(QUESTIONS)}")
         q_type = question["type"]
@@ -100,7 +101,7 @@ def main() -> None:
 QUESTIONS: list[dict[str, object]] = [
     {
         "type": "tf",
-        "prompt": "1. Le chapitre porte sur des espaces agricoles à faibles densités.",
+        "prompt": "Le chapitre porte sur des espaces agricoles à faibles densités.",
         "answer": True,
         "explanation": "C'est le thème central de la leçon.",
     },
@@ -113,7 +114,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "3. Les Grandes Plaines se trouvent en Amérique du Nord.",
+        "prompt": "Les Grandes Plaines se trouvent en Amérique du Nord.",
         "answer": True,
         "explanation": "Les États-Unis font partie de l'Amérique du Nord.",
     },
@@ -140,7 +141,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "7. Dans l'étude de cas n°1, les précipitations sont plutôt faibles.",
+        "prompt": "Dans l'étude de cas n°1, les précipitations sont plutôt faibles.",
         "answer": True,
         "explanation": "C'est un élément du tableau climatique.",
     },
@@ -160,7 +161,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "10. Dans un paysage d'openfield, les parcelles sont souvent géométriques.",
+        "prompt": "Dans un paysage d'openfield, les parcelles sont souvent géométriques.",
         "answer": True,
         "explanation": "Le document décrit des formes rectangulaires/carrées.",
     },
@@ -173,7 +174,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "12. L'agriculture des Grandes Plaines utilise beaucoup de machines.",
+        "prompt": "L'agriculture des Grandes Plaines utilise beaucoup de machines.",
         "answer": True,
         "explanation": "La forte mécanisation est une caractéristique du cas étudié.",
     },
@@ -186,7 +187,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "14. 'Agriculture commerciale' signifie que la production est destinée à la vente.",
+        "prompt": "'Agriculture commerciale' signifie que la production est destinée à la vente.",
         "answer": True,
         "explanation": "C'est la définition donnée dans la leçon.",
     },
@@ -199,7 +200,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "16. L'habitat observé comprend des fermes isolées et une petite ville.",
+        "prompt": "L'habitat observé comprend des fermes isolées et une petite ville.",
         "answer": True,
         "explanation": "Le paysage est peu peuplé et dispersé.",
     },
@@ -219,7 +220,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "19. Bornéo se trouve en Asie du Sud-Est.",
+        "prompt": "Bornéo se trouve en Asie du Sud-Est.",
         "answer": True,
         "explanation": "C'est la localisation indiquée.",
     },
@@ -232,13 +233,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "21. Le climat équatorial se caractérise par la chaleur toute l'année.",
+        "prompt": "Le climat équatorial se caractérise par la chaleur toute l'année.",
         "answer": True,
         "explanation": "Températures élevées constantes.",
     },
     {
         "type": "tf",
-        "prompt": "22. En climat équatorial, les précipitations sont fortes toute l'année.",
+        "prompt": "En climat équatorial, les précipitations sont fortes toute l'année.",
         "answer": True,
         "explanation": "Le document le précise explicitement.",
     },
@@ -258,7 +259,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "25. Le paysage de Bornéo montre aussi un espace défriché.",
+        "prompt": "Le paysage de Bornéo montre aussi un espace défriché.",
         "answer": True,
         "explanation": "Le croquis distingue une zone défrichée.",
     },
@@ -271,7 +272,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "27. Dans la scène étudiée à Bornéo, on observe beaucoup de bâtiments.",
+        "prompt": "Dans la scène étudiée à Bornéo, on observe beaucoup de bâtiments.",
         "answer": False,
         "explanation": "Au contraire, l'absence d'habitat est soulignée.",
     },
@@ -295,7 +296,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "30. Le front pionnier de Bornéo illustre une transformation rapide des paysages.",
+        "prompt": "Le front pionnier de Bornéo illustre une transformation rapide des paysages.",
         "answer": True,
         "explanation": "Le passage forêt/défrichement/plantation montre cette dynamique.",
     },
@@ -308,7 +309,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "32. L'agriculture vivrière a pour but principal de nourrir la famille paysanne.",
+        "prompt": "L'agriculture vivrière a pour but principal de nourrir la famille paysanne.",
         "answer": True,
         "explanation": "C'est la définition de l'agriculture vivrière.",
     },
@@ -321,7 +322,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "34. L'exode rural correspond au départ des campagnes vers les villes.",
+        "prompt": "L'exode rural correspond au départ des campagnes vers les villes.",
         "answer": True,
         "explanation": "Les habitants espèrent de meilleures conditions de vie en ville.",
     },
@@ -341,7 +342,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "37. La déforestation à Bornéo est présentée comme importante.",
+        "prompt": "La déforestation à Bornéo est présentée comme importante.",
         "answer": True,
         "explanation": "La forêt n'occupe plus qu'une partie réduite de l'île.",
     },
@@ -354,7 +355,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "39. Les populations locales vivant dans la forêt peuvent être menacées.",
+        "prompt": "Les populations locales vivant dans la forêt peuvent être menacées.",
         "answer": True,
         "explanation": "Le document parle explicitement de menaces pour les populations locales.",
     },

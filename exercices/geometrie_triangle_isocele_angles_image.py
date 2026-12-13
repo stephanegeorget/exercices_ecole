@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 
 from .logger import log_result
+from .randomization import shuffled
 from .utils import ask_choice_with_navigation, show_lesson
 
 DISPLAY_NAME = "Géométrie : Triangles isocèles (baby steps)"
@@ -109,7 +110,7 @@ Tu vas refaire 4 exercices de la fiche, en 3 mini-questions chacun.
     rng = random.Random()
 
     try:
-        for index, exercise in enumerate(EXERCISES, start=1):
+        for index, exercise in enumerate(shuffled(EXERCISES), start=1):
             title = str(exercise["title"])
             statement = str(exercise["statement"])
             equal_angles = str(exercise["equal_angles"])

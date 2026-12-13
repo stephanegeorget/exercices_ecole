@@ -6,6 +6,7 @@ DISPLAY_NAME = "Maths : Fractions et nombres décimaux"
 
 from .utils import ask_choice_with_navigation, format_fraction, show_lesson
 from .logger import log_result
+from .randomization import shuffled, shuffled_question
 
 GREEN = "\033[92m"
 RED = "\033[91m"
@@ -361,7 +362,8 @@ Relis ces rappels, puis lance le quiz pour t'entraîner à reconnaître les déf
         " Tape 'q' à tout moment pour retourner au menu précédent."
     )
     score = 0
-    for i, q in enumerate(questions, start=1):
+    for i, q in enumerate(shuffled(questions), start=1):
+        q = shuffled_question(q)
         question_label = f"Question {i}: "
         question_lines = q["question"].splitlines()
         if question_lines:

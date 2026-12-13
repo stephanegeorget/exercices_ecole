@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .utils import show_lesson
 from .logger import log_result
+from .randomization import shuffled, shuffled_question
 
 BOLD = "\033[1m"
 CYAN = "\033[96m"
@@ -105,7 +106,8 @@ appartiennent au cercle de centre O et de rayon r.
     print("Réponds aux questions en choisissant le numéro de la bonne réponse :")
 
     score = 0
-    for index, question in enumerate(questions, start=1):
+    for index, question in enumerate(shuffled(questions), start=1):
+        question = shuffled_question(question)
         print(f"\nQuestion {index} : {question['prompt']}")
         for choice_index, choice in enumerate(question["choices"], start=1):
             print(f"  {choice_index}. {choice}")

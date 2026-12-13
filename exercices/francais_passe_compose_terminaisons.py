@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 import random
 
 from .logger import log_result
+from .randomization import shuffled_choices
 from .utils import show_lesson
 
 LESSON = """
@@ -150,7 +151,7 @@ def _ask_item(item: dict[str, object]) -> bool:
     fmt = item["format"]
 
     if fmt == "qcm":
-        choices: list[str] = item["choices"]  # type: ignore[assignment]
+        choices, correct = shuffled_choices(item["choices"], item["answer"] - 1)
         for i, choice in enumerate(choices, start=1):
             print(f"  {i}. {choice}")
         raw = input("Ton choix (1/2/3) : ").strip()
@@ -158,7 +159,7 @@ def _ask_item(item: dict[str, object]) -> bool:
             print("❌ Réponse invalide (1, 2 ou 3 attendus).")
             print(f"ℹ️ {item['explanation']}")
             return False
-        success = int(raw) == item["answer"]
+        success = int(raw) - 1 == correct
     else:
         answer = _normalize(input("Ta réponse : "))
         expected = [_normalize(x) for x in item["expected"]]  # type: ignore[index]

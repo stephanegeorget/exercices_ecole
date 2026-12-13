@@ -7,6 +7,7 @@ import sys
 DISPLAY_NAME = "Français : Imparfait de l'indicatif"
 
 from .logger import log_result
+from .randomization import shuffled
 from .utils import show_lesson
 
 LESSON = """
@@ -146,7 +147,7 @@ def _run_quiz(selected_groups: set[str], mode: str) -> None:
     score = 0
     total = len(active_questions)
 
-    for index, question in enumerate(active_questions, start=1):
+    for index, question in enumerate(shuffled(active_questions), start=1):
         print(f"\nQuestion {index}/{total}")
         print("Écris le verbe entre parenthèses à l'imparfait, puis appuie sur [ENTER].")
         raw_answer = _ask_with_preview(question, mode)

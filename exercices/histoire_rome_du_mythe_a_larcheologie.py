@@ -6,6 +6,7 @@ import textwrap
 
 from .histoire_prehistoire_neolithique import ask_multi_choice, ask_single_choice, ask_true_false
 from .logger import log_result
+from .randomization import shuffled
 from .utils import show_lesson
 
 DISPLAY_NAME = "Histoire : Rome, du mythe à l'archéologie"
@@ -60,7 +61,7 @@ def main() -> None:
     print("\nPlace au quiz ! Réponds en tapant le numéro ou 'vrai/faux' selon les consignes.")
 
     score = 0
-    for index, question in enumerate(QUESTIONS, start=1):
+    for index, question in enumerate(shuffled(QUESTIONS), start=1):
         print("\n" + "=" * 70)
         print(f"Question {index}/{len(QUESTIONS)}")
         q_type = question["type"]
@@ -115,7 +116,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "3. Romulus et Remus sont abandonnés près du Tibre dans la légende.",
+        "prompt": "Romulus et Remus sont abandonnés près du Tibre dans la légende.",
         "answer": True,
         "explanation": "Le mythe place l'épisode sur les rives du fleuve.",
     },
@@ -177,13 +178,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "12. Les récits de Virgile et Tite-Live sont contemporains de la fondation de Rome.",
+        "prompt": "Les récits de Virgile et Tite-Live sont contemporains de la fondation de Rome.",
         "answer": False,
         "explanation": "Ils écrivent environ sept siècles après la date traditionnelle de fondation.",
     },
     {
         "type": "tf",
-        "prompt": "13. L'archéologie aide à vérifier et compléter les récits mythiques.",
+        "prompt": "L'archéologie aide à vérifier et compléter les récits mythiques.",
         "answer": True,
         "explanation": "Elle apporte des traces matérielles indépendantes des légendes.",
     },
@@ -224,13 +225,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "19. L'archéologie montre une ville qui se construit progressivement entre le VIIIe et le VIe siècle av. J.-C.",
+        "prompt": "L'archéologie montre une ville qui se construit progressivement entre le VIIIe et le VIe siècle av. J.-C.",
         "answer": True,
         "explanation": "On passe de traces d'habitats dispersés à une ville plus organisée.",
     },
     {
         "type": "tf",
-        "prompt": "20. Mythe et archéologie racontent exactement la même chose, sans différence.",
+        "prompt": "Mythe et archéologie racontent exactement la même chose, sans différence.",
         "answer": False,
         "explanation": "Le mythe donne un récit fondateur; l'archéologie reconstruit des faits matériels.",
     },
@@ -271,25 +272,25 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "26. Dans le système des centuries, le vote peut s'arrêter dès qu'une majorité est atteinte.",
+        "prompt": "Dans le système des centuries, le vote peut s'arrêter dès qu'une majorité est atteinte.",
         "answer": True,
         "explanation": "L'ordre de vote favorise souvent les plus riches.",
     },
     {
         "type": "tf",
-        "prompt": "27. Dans la République romaine, tous les citoyens ont exactement le même poids politique en pratique.",
+        "prompt": "Dans la République romaine, tous les citoyens ont exactement le même poids politique en pratique.",
         "answer": False,
         "explanation": "Le système des centuries avantage les citoyens les plus fortunés.",
     },
     {
         "type": "tf",
-        "prompt": "28. La citoyenneté romaine est ouverte aux femmes selon la leçon étudiée.",
+        "prompt": "La citoyenneté romaine est ouverte aux femmes selon la leçon étudiée.",
         "answer": False,
         "explanation": "La citoyenneté politique est réservée aux hommes dans ce cadre.",
     },
     {
         "type": "tf",
-        "prompt": "29. Les esclaves sont exclus de la citoyenneté romaine.",
+        "prompt": "Les esclaves sont exclus de la citoyenneté romaine.",
         "answer": True,
         "explanation": "La citoyenneté est limitée et ne les inclut pas.",
     },
@@ -316,13 +317,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "33. Pendant la République, Rome conquiert un vaste territoire autour de la Méditerranée.",
+        "prompt": "Pendant la République, Rome conquiert un vaste territoire autour de la Méditerranée.",
         "answer": True,
         "explanation": "La puissance romaine s'étend progressivement sur le bassin méditerranéen.",
     },
     {
         "type": "tf",
-        "prompt": "34. Le mythe des origines est parfois utilisé pour justifier les conquêtes de Rome.",
+        "prompt": "Le mythe des origines est parfois utilisé pour justifier les conquêtes de Rome.",
         "answer": True,
         "explanation": "Le récit religieux et politique sert à légitimer la domination romaine.",
     },
@@ -342,13 +343,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "37. Le récit mythique donne une origine symbolique et religieuse à Rome.",
+        "prompt": "Le récit mythique donne une origine symbolique et religieuse à Rome.",
         "answer": True,
         "explanation": "Il explique le destin de Rome par l'action des héros et des dieux.",
     },
     {
         "type": "tf",
-        "prompt": "38. L'archéologie repose sur des objets, des traces d'habitat et des vestiges matériels.",
+        "prompt": "L'archéologie repose sur des objets, des traces d'habitat et des vestiges matériels.",
         "answer": True,
         "explanation": "Elle s'appuie sur les preuves retrouvées dans les fouilles.",
     },

@@ -61,21 +61,22 @@ class VisualMemoryTest(unittest.TestCase):
     def run_rounds(self, replies, available=True):
         with patch.object(PictureViewer, "show", return_value=available) as show, \
              patch("builtins.input", side_effect=replies), \
+             patch("random.shuffle", list.reverse), \
              patch("sys.stdout", new=io.StringIO()) as output:
             visual_memory.main()
         return show, output.getvalue()
 
     def test_replay_and_invalid_input_preserve_score(self):
-        show, output = self.run_rounds(["", "R", "9", "2", "", "1", "", "3"])
+        show, output = self.run_rounds(["", "R", "9", "1", "", "3", "", "2"])
         self.assertEqual([c.args[0] for c in show.call_args_list],
-                         ["grid_1", "grid_1", "grid_2", "grid_3"])
+                         ["grid_3", "grid_3", "grid_2", "grid_1"])
         self.assertIn("Choix invalide.", output)
         self.assertIn("Ton score : 3/3", output)
         self.assertEqual(logger.get_scores("visual_memory"), [100.0])
 
     def test_feedback_and_exit(self):
-        _, output = self.run_rounds(["", "1", "0"])
-        self.assertIn("le carré en haut à droite", output)
+        _, output = self.run_rounds(["", "2", "0"])
+        self.assertIn("le cercle en bas à gauche", output)
         self.assertNotIn("Ton score", output)
         self.assertFalse(logger.LOG_FILE.exists())
 

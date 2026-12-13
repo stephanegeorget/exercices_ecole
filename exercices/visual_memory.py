@@ -1,6 +1,7 @@
 """Short observation exercise using the shared picture viewer."""
 
 from .logger import log_result
+from .randomization import shuffled, shuffled_choices
 from .picture_viewer import PictureViewer
 
 DISPLAY_NAME = "Mémoire visuelle – Les formes cachées"
@@ -18,7 +19,8 @@ def main():
     print(f"Tu as {SECONDS} secondes par image. Appuie sur Entrée pour la fermer plus tôt.")
     viewer = PictureViewer()
     score = 0
-    for number, (picture_id, position, options, answer) in enumerate(ROUNDS, 1):
+    for number, (picture_id, position, options, answer) in enumerate(shuffled(ROUNDS), 1):
+        options, correct = shuffled_choices(options, int(answer) - 1)
         title = f"Image {number}/{len(ROUNDS)}"
         if input(f"\n{title} — Entrée pour voir l’image ou 0 pour quitter : ").strip() == "0":
             return
@@ -38,10 +40,10 @@ def main():
                 return
             if choice != "r":
                 break
-        if choice == answer:
+        if int(choice) - 1 == correct:
             score += 1
             print("Bravo !")
         else:
-            print(f"C’était {options[int(answer) - 1]} {position}.")
+            print(f"C’était {options[correct]} {position}.")
     print(f"Ton score : {score}/{len(ROUNDS)}")
     log_result("visual_memory", score / len(ROUNDS) * 100)

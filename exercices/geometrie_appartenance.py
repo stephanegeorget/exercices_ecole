@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import List
 
 from .logger import log_result
+from .randomization import shuffled
 from .utils import show_lesson
 
 if os.name == "nt":
@@ -36,12 +37,11 @@ RESET = "\033[0m"
 class Question:
     """Structure décrivant une question du quiz."""
 
-    label: str
     template: str
     answer: str
 
-    def render(self) -> str:
-        return f"{self.label}) {self.template.format(symbol='_____')}"
+    def render(self, index: int) -> str:
+        return f"{index}) {self.template.format(symbol='_____')}"
 
 
 OPTIONS: List[str] = ["∈", "∉"]
@@ -81,12 +81,13 @@ def read_key() -> str:
 def choose_symbol() -> str:
     """Permet à l'élève de choisir entre ∈ et ∉ avec les flèches."""
 
+    options = shuffled(OPTIONS)
     index = 0
     prompt_printed = False
     while True:
         options_display = "  ".join(
             f"[{symbol}]" if i == index else f" {symbol} "
-            for i, symbol in enumerate(OPTIONS)
+            for i, symbol in enumerate(options)
         )
         if not prompt_printed:
             print("Utilise les flèches gauche/droite puis appuie sur Entrée.")
@@ -94,12 +95,12 @@ def choose_symbol() -> str:
         print(f"\r{options_display}    ", end="", flush=True)
         key = read_key()
         if key in LEFT_KEYS:
-            index = (index - 1) % len(OPTIONS)
+            index = (index - 1) % len(options)
         elif key in RIGHT_KEYS:
-            index = (index + 1) % len(OPTIONS)
+            index = (index + 1) % len(options)
         elif key in ENTER_KEYS or key == "\r":
             print()
-            return OPTIONS[index]
+            return options[index]
         elif key == "\x03":  # Ctrl+C
             raise KeyboardInterrupt
 
@@ -118,7 +119,7 @@ def main() -> None:
 Le symbole {BOLD}∈{RESET} signifie « appartient à ».
 Le symbole {BOLD}∉{RESET} signifie « n'appartient pas à ».
 """
-    figure = f"""
+    figure = """
 Figure :
       D •
          ╲
@@ -132,15 +133,15 @@ F •─────────•─────────• B
     show_lesson(lesson + figure)
 
     questions = [
-        Question("a", "F {{symbol}} (AB)", "∈"),
-        Question("b", "G {{symbol}} (d1)", "∉"),
-        Question("c", "D {{symbol}} [FG]", "∉"),
-        Question("d", "B {{symbol}} [FA)", "∈"),
-        Question("e", "F {{symbol}} (d2)", "∉"),
-        Question("f", "F {{symbol}} [BA)", "∈"),
-        Question("g", "D {{symbol}} [DG]", "∈"),
-        Question("h", "G {{symbol}} (FD)", "∉"),
-        Question("i", "A {{symbol}} (d2)", "∈"),
+        Question("F {symbol} (AB)", "∈"),
+        Question("G {symbol} (d1)", "∉"),
+        Question("D {symbol} [FG]", "∉"),
+        Question("B {symbol} [FA)", "∈"),
+        Question("F {symbol} (d2)", "∉"),
+        Question("F {symbol} [BA)", "∈"),
+        Question("D {symbol} [DG]", "∈"),
+        Question("G {symbol} (FD)", "∉"),
+        Question("A {symbol} (d2)", "∈"),
     ]
 
     print("Observe la figure puis réponds aux questions :")
@@ -150,10 +151,10 @@ F •─────────•─────────• B
     )
 
     score = 0
-    for question in questions:
+    for index, question in enumerate(shuffled(questions), 1):
         print()
         print(figure)
-        print(question.render())
+        print(question.render(index))
         try:
             choice = choose_symbol()
         except KeyboardInterrupt:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .logger import log_result
+from .randomization import shuffled_question
 from .utils import ask_choice_with_navigation, show_lesson
 
 DISPLAY_NAME = "Maths : Chapitre 6 — calcul réfléchi (menu par exercice)"
@@ -16,7 +17,8 @@ RESET = "\033[0m"
 
 def _ask_question(question: dict[str, object]) -> bool:
     print(f"\n{BOLD}{question['question']}{RESET}")
-    choices = list(question["choices"])
+    question = shuffled_question(question)
+    choices = question["choices"]
     selected, _, wants_exit = ask_choice_with_navigation(choices)
     if wants_exit:
         raise KeyboardInterrupt
@@ -64,7 +66,7 @@ Tape 'q' à tout moment pour revenir au menu du chapitre.
 def _exercise_1() -> None:
     questions = [
         {
-            "question": "[Exercice 1a] Dans 0,1 × 25 × 10 × 4, quelle paire est la plus astucieuse à regrouper d'abord ?",
+            "question": "[Exercice 1a] Dans 0,1 × 25 × 10 × 4, quelle paire donne 1 quand on multiplie ses deux nombres ?",
             "choices": ["25 et 4", "0,1 et 10", "25 et 10"],
             "answer": 1,
             "explain": "0,1 × 10 = 1 : ça simplifie immédiatement l'expression.",
@@ -224,7 +226,7 @@ def _exercise_3() -> None:
         },
         {
             "question": "Pour 1 baguette à 0,85 €, on ajoute...",
-            "choices": ["0,85", "1 × 0,85 × 3", "0,85 ÷ 1"],
+            "choices": ["0,85", "1 × 0,85 × 3", "0,85 ÷ 2"],
             "answer": 0,
             "explain": "Un seul objet : on ajoute juste son prix.",
         },

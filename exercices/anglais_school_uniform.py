@@ -6,6 +6,7 @@ import random
 from textwrap import dedent
 
 from .logger import log_result
+from .randomization import shuffled
 from .utils import ask_choice_with_navigation, show_lesson
 
 DISPLAY_NAME = "Anglais : School uniform vocabulary"
@@ -138,7 +139,7 @@ def main() -> None:
     total = len(THINGS) * 3
 
     try:
-        for index, item in enumerate(THINGS, start=1):
+        for index, item in enumerate(shuffled(THINGS), start=1):
             print(f"\n{CYAN}{BOLD}Élément {index}/30{RESET}")
             print(f"À apprendre : {BOLD}{item['en']}{RESET} → {item['fr']}")
 
