@@ -6,7 +6,7 @@ DISPLAY_NAME = "Français : Journal d'un chat assassin (chapitres)"
 
 from .logger import log_result
 from .randomization import shuffled, shuffled_question
-from .utils import ask_choice_with_navigation, show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 
 LESSON = """
 📖 **Compréhension de lecture — Journal d'un chat assassin**
@@ -134,6 +134,7 @@ CHAPTERS = [
 ]
 
 
+@quiz_session
 def _run_chapter(chapter: dict[str, object]) -> tuple[int, int] | None:
     score = 0
     questions = chapter["questions"]
@@ -142,21 +143,8 @@ def _run_chapter(chapter: dict[str, object]) -> tuple[int, int] | None:
         question = shuffled_question(question)
         print(f"\nQuestion {index}")
         print(question["prompt"])
-        student, option_letters, quit_requested = ask_choice_with_navigation(question["choices"])
-
-        if quit_requested:
-            print("\nRetour au menu des chapitres.\n")
-            return None
-
-        correct_index = question["answer"]
-        correct_letter = option_letters[correct_index]
-        correct_text = question["choices"][correct_index]
-
-        if student == correct_index:
-            print("✅ Bonne réponse !")
+        if ask_scored_choice(question["choices"], question["answer"]):
             score += 1
-        else:
-            print(f"❌ Réponse attendue : {correct_letter}) {correct_text}")
 
     return score, len(questions)
 
@@ -177,11 +165,13 @@ def main() -> None:
 
     while True:
         choice = _display_chapter_menu()
-        if choice == "0":
+        if choice.strip().lower() in {"0", "q"}:
             break
 
         try:
             chapter_index = int(choice) - 1
+            if chapter_index < 0:
+                raise ValueError
             chapter = CHAPTERS[chapter_index]
         except (ValueError, IndexError):
             print("Choix invalide.")

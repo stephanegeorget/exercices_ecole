@@ -6,9 +6,12 @@ such as displaying long pieces of text in a scrollable box.
 
 from __future__ import annotations
 
+from functools import wraps
 import os
+import select
 import shutil
 import sys
+import textwrap
 from typing import List, Sequence, Set
 
 import pydoc
@@ -147,76 +150,134 @@ def format_fraction(
     )
 
 
-def ask_choice_with_navigation(
-    choices: Sequence[str], *, horizontal_threshold: int = 120, exit_keys: Sequence[str] = ("q",)
-) -> tuple[int | None, List[str], bool]:
-    """Display choices in roomy boxes and let the learner pick with arrows or letters.
+class QuizCancelled(Exception):
+    """Stop the current attempt before its completion and logging code."""
 
-    The layout automatically switches between a horizontal row (controlled with
-    the left/right arrows) and a vertical stack (controlled with the up/down
-    arrows) depending on the available terminal width.  Regardless of layout,
-    the learner can always type the associated letter (a, b, c, …) and press
-    Enter.  Learners can also press any of the ``exit_keys`` (defaults to
-    ``("q",)``) to abandon the quiz immediately.  Returns the selected index,
-    the letter list, and a flag telling whether an exit was requested.
-    """
 
-    option_letters = [chr(ord("a") + idx) for idx in range(len(choices))]
-    exit_letters = {key.lower() for key in exit_keys}
+def quiz_session(func):
+    """Handle cancellation at the boundary of a quiz, including nested rounds."""
 
-    def _handle_text_answer(raw: str) -> tuple[int | None, List[str], bool]:
-        answer = raw.strip().lower()
-        if answer in exit_letters:
-            return None, option_letters, True
+    @wraps(func)
+    def run(*args, **kwargs):
         try:
-            return option_letters.index(answer), option_letters, False
-        except ValueError:
-            return -1, option_letters, False
+            return func(*args, **kwargs)
+        except QuizCancelled:
+            print("Retour au menu.")
+
+    return run
+
+
+def read_answer(prompt: str = "", *, quit_key: str = "q") -> str:
+    """Keep written exercises free-form while rejecting empty submissions."""
+    while True:
+        answer = input(prompt).strip()
+        if answer.lower() == quit_key:
+            raise QuizCancelled
+        if answer:
+            return answer
+        print("Réponse vide. Réessaie.")
+
+
+def ask_choice_with_navigation(
+    choices: Sequence[str],
+    *,
+    horizontal_threshold: int = 120,
+    exit_keys: Sequence[str] = ("q",),
+    shortcuts: dict[str, int] | None = None,
+    numeric_answers: bool = False,
+) -> tuple[int | None, List[str], bool]:
+    """Return a valid zero-based index, labels and exit flag. Retry in place.
+
+    Numbers normally refer to positions. Multiplication accepts the product
+    itself instead, including multi-digit answers.
+    """
+    if not choices:
+        raise ValueError("At least one choice is required")
+    labels = [chr(ord("a") + i) for i in range(len(choices))]
+    exits = {key.lower() for key in exit_keys}
+    keys = {label: i for i, label in enumerate(labels)}
+    numbers = choices if numeric_answers else map(str, range(1, len(choices) + 1))
+    keys.update({number: i for i, number in enumerate(numbers)})
+    keys.update(shortcuts or {})
+
+    def text_choice():
+        while True:
+            answer = input("Votre réponse (Q pour quitter) : ").strip().lower()
+            if answer in exits:
+                return None, labels, True
+            if answer in keys:
+                return keys[answer], labels, False
+            print("Choix invalide. Réessaie.")
 
     if not sys.stdin.isatty():
-        # Non-interactive environments: fall back to a simple prompt but keep
-        # the spaced-out display for readability.
-        for letter, choice in zip(option_letters, choices):
-            print(f"{letter}) {choice}")
-        return _handle_text_answer(input("Votre réponse (lettre) : "))
+        for label, choice in zip(labels, choices):
+            print(f"{label}) {choice}")
+        return text_choice()
 
-    layout = _pick_layout(choices, option_letters, horizontal_threshold)
+    layout = _pick_layout(choices, labels, horizontal_threshold)
     selected = 0
     previous_lines = 0
-
+    digits = ""
+    error = False
     while True:
-        lines = _render_choices(option_letters, choices, selected=selected, layout=layout)
+        lines = _render_choices(labels, choices, selected=selected, layout=layout)
+        if numeric_answers:
+            lines.append(f"Résultat saisi : {digits}")
+        if error:
+            lines.append("Choix invalide. Réessaie.")
         _rewrite_block(lines, previous_lines)
         previous_lines = len(lines)
-
         key = _read_key()
         if key is None:
-            return _handle_text_answer(input("Votre réponse (lettre) : "))
-
-        if key in exit_letters:
-            return None, option_letters, True
-
-        if key in option_letters:
-            # Keep keyboard-letter shortcuts, but move the visual highlight to
-            # the corresponding option before validating so the selected box
-            # never appears stuck on the first choice.
-            selected = option_letters.index(key)
-            lines = _render_choices(option_letters, choices, selected=selected, layout=layout)
-            _rewrite_block(lines, previous_lines)
-            return selected, option_letters, False
+            return text_choice()
+        if key in exits:
+            return None, labels, True
         if key == "ENTER":
-            return selected, option_letters, False
-
-        if layout == "horizontal":
-            if key == "RIGHT":
-                selected = (selected + 1) % len(choices)
-            elif key == "LEFT":
-                selected = (selected - 1) % len(choices)
+            if digits:
+                if digits in keys:
+                    return keys[digits], labels, False
+                digits = ""
+                error = True
+            elif error:
+                error = False
+            else:
+                return selected, labels, False
+            continue
+        error = False
+        if numeric_answers and key.isdecimal():
+            digits += key
+            if digits in keys:
+                selected = keys[digits]
+            continue
+        if numeric_answers and key in ("\b", "\x7f"):
+            digits = digits[:-1]
+            continue
+        digits = ""
+        if key in keys:
+            selected = keys[key]
+        elif key in ("RIGHT", "DOWN"):
+            selected = (selected + 1) % len(choices)
+        elif key in ("LEFT", "UP"):
+            selected = (selected - 1) % len(choices)
         else:
-            if key == "DOWN":
-                selected = (selected + 1) % len(choices)
-            elif key == "UP":
-                selected = (selected - 1) % len(choices)
+            error = True
+
+
+def choose_index(choices: Sequence[str], **kwargs) -> int:
+    """Propagate Q through multi-part quizzes without recording a partial grade."""
+    selected, _, quit_requested = ask_choice_with_navigation(choices, **kwargs)
+    if quit_requested or selected is None:
+        raise QuizCancelled
+    return selected
+
+
+def ask_scored_choice(choices: Sequence[str], correct: int, **kwargs) -> bool:
+    """Give immediate feedback using the displayed answer order."""
+    if choose_index(choices, **kwargs) == correct:
+        print("✅ Bonne réponse !")
+        return True
+    print(f"❌ Réponse attendue : {choices[correct]}")
+    return False
 
 
 def _pick_layout(
@@ -225,6 +286,11 @@ def _pick_layout(
     term_width = shutil.get_terminal_size(fallback=(horizontal_threshold, 24)).columns
     boxes = [_build_box(str(choice), letter) for choice, letter in zip(choices, option_letters)]
     total_width = sum(box.width for box in boxes) + (len(boxes) - 1) * 2
+    # Keep the whole selection visible when boxes would wrap or scroll away.
+    height = shutil.get_terminal_size().lines
+    if (len(boxes) > 4 or max(box.width for box in boxes) >= term_width
+            or sum(len(box.lines) + 1 for box in boxes) > height - 5):
+        return "compact"
     if len(boxes) <= 3 and total_width <= min(term_width, horizontal_threshold):
         return "horizontal"
     return "vertical"
@@ -287,12 +353,28 @@ def _render_choices(
         )
         for idx, (choice, letter) in enumerate(zip(choices, option_letters))
     ]
-    highlight = lambda line: f"{CYAN}{BOLD}{line}{RESET}"
-    lines: List[str] = [
-        "Utilise les flèches ou tape la lettre puis Entrée. Tape 'q' pour revenir au menu."
-    ]
+    def highlight(line: str) -> str:
+        return f"{CYAN}{BOLD}{line}{RESET}"
 
-    if layout == "horizontal":
+    lines: List[str] = [
+        "Flèches ou lettre : choisir • Entrée : valider • Q : quitter"
+    ]
+    if shutil.get_terminal_size().columns < 62:
+        lines = ["↕ ↔  Entrée : OK  Q : quitter"]
+
+    if layout == "compact":
+        width = max(10, shutil.get_terminal_size().columns - 6)
+        for i, (letter, choice) in enumerate(zip(option_letters, choices)):
+            prefix = f"{'▶' if i == selected else ' '} {letter}) "
+            rows = [
+                part
+                for row in choice.splitlines()
+                for part in (textwrap.wrap(row, width, replace_whitespace=False) or [""])
+            ]
+            for j, row in enumerate(rows):
+                line = (prefix if j == 0 else "     ") + row
+                lines.append(highlight(line) if i == selected else line)
+    elif layout == "horizontal":
         max_height = max(len(box.lines) for box in boxes)
         normalised: List[List[str]] = []
         for idx, box in enumerate(boxes):
@@ -331,7 +413,7 @@ def _read_key() -> str | None:
             return "ENTER"
         if key in ("\x00", "\xe0"):
             arrow = msvcrt.getwch()
-            return {"K": "LEFT", "M": "RIGHT", "H": "UP", "P": "DOWN"}.get(arrow)
+            return {"K": "LEFT", "M": "RIGHT", "H": "UP", "P": "DOWN"}.get(arrow, "INVALID")
         return key.lower()
 
     if termios is None or tty is None or not sys.stdin.isatty():
@@ -340,69 +422,82 @@ def _read_key() -> str | None:
     fd = sys.stdin.fileno()
     old = termios.tcgetattr(fd)
     try:
-        tty.setraw(fd)
-        char = sys.stdin.read(1)
-        if char in ("\r", "\n"):
+        tty.setraw(fd, termios.TCSANOW)
+        # Read bytes directly so a lone Escape cannot block the next key.
+        char = os.read(fd, 1)
+        if char in (b"\r", b"\n"):
             return "ENTER"
-        if char == "\x1b":
-            seq = sys.stdin.read(2)
+        if char == b"\x1b":
+            sequence = b""
+            while len(sequence) < 12 and select.select([fd], [], [], 0.1)[0]:
+                sequence += os.read(fd, 1)
+                if len(sequence) >= 2 and b"@" <= sequence[-1:] <= b"~":
+                    break
             return {
-                "[A": "UP",
-                "[B": "DOWN",
-                "[C": "RIGHT",
-                "[D": "LEFT",
-            }.get(seq)
-        return char.lower()
+                b"[A": "UP", b"[B": "DOWN", b"[C": "RIGHT", b"[D": "LEFT",
+            }.get(sequence, "INVALID")
+        return char.decode("ascii", errors="replace").lower()
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
 
 
 class CheckboxPrompt:
-    """Interactive helper allowing learners to cocher plusieurs réponses."""
+    """Select multiple answers with the keyboard."""
 
     def __init__(self, prompt: str, options: Sequence[str]) -> None:
         self.prompt = prompt
         self.options = list(options)
         self._selected: Set[int] = set()
 
-    def _render(self) -> None:
-        print()
-        print(self.prompt)
-        print("Tape le numéro pour (dé)cocher, 'v' pour valider, 'r' pour tout décocher.")
-        for index, option in enumerate(self.options, start=1):
-            mark = "☑" if index - 1 in self._selected else "☐"
-            print(f"  {index}. {mark} {option}")
-
     def ask(self) -> List[int]:
-        """Return the indices selected by the learner (zero-based)."""
-
+        """Toggle with Space or numbers, then confirm a nonempty selection."""
+        print(self.prompt)
+        print("Flèches : déplacer • Espace : cocher • Entrée : valider • R : effacer • Q : quitter")
+        cursor = 0
+        previous = 0
+        interactive = sys.stdin.isatty()
+        message = ""
         while True:
-            self._render()
-            choice = input("Choix : ").strip().lower()
-
-            if choice in {"v", "valider"}:
-                return sorted(self._selected)
-            if choice in {"r", "reset", "effacer"}:
+            lines = []
+            width = max(10, shutil.get_terminal_size().columns - 1)
+            for i, option in enumerate(self.options):
+                marker = "▶" if i == cursor else " "
+                check = "☑" if i in self._selected else "☐"
+                prefix = f"{marker} {i + 1}. {check} "
+                lines.extend(textwrap.wrap(
+                    option, width, initial_indent=prefix, subsequent_indent=" " * len(prefix)
+                ))
+            if message:
+                lines.append(message)
+            _rewrite_block(lines, previous)
+            previous = len(lines) if interactive else 0
+            choice = _read_key() if interactive else None
+            if choice is None:
+                interactive = False
+                choice = input("Numéros à cocher, puis Entrée pour valider : ").strip().lower()
+            message = ""
+            if choice == "q":
+                raise QuizCancelled
+            if choice in {"ENTER", "", "v", "valider"}:
+                if self._selected:
+                    return sorted(self._selected)
+                message = "Coche au moins une réponse."
+            elif choice in {"r", "reset", "effacer"}:
                 self._selected.clear()
-                continue
-
-            try:
-                numbers = _parse_numbers(choice)
-            except ValueError:
-                print("Entre un numéro valide, plusieurs séparés par des espaces, ou 'v'.")
-                continue
-
-            invalid = [n for n in numbers if n < 1 or n > len(self.options)]
-            if invalid:
-                print("Numéro en dehors de la liste. Réessaie.")
-                continue
-
-            for number in numbers:
-                idx = number - 1
-                if idx in self._selected:
-                    self._selected.remove(idx)
-                else:
-                    self._selected.add(idx)
+            elif choice in ("UP", "LEFT", "DOWN", "RIGHT"):
+                step = 1 if choice in ("DOWN", "RIGHT") else -1
+                cursor = (cursor + step) % len(self.options)
+            elif choice == " ":
+                self._selected.symmetric_difference_update({cursor})
+            else:
+                try:
+                    numbers = _parse_numbers(choice)
+                except ValueError:
+                    numbers = []
+                if not numbers or any(n < 1 or n > len(self.options) for n in numbers):
+                    message = "Choix invalide. Réessaie."
+                    continue
+                self._selected.symmetric_difference_update({n - 1 for n in numbers})
 
 
 def _parse_numbers(value: str) -> List[int]:

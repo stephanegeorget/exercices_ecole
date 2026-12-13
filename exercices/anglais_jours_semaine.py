@@ -5,7 +5,7 @@ DISPLAY_NAME = "Anglais : Jours de la semaine"
 
 import random
 
-from .utils import show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 from .logger import log_result
 
 GREEN = "\033[92m"
@@ -15,6 +15,7 @@ BOLD = "\033[1m"
 RESET = "\033[0m"
 
 
+@quiz_session
 def main() -> None:
     """Présente la leçon puis un quiz corrigé."""
 
@@ -61,27 +62,14 @@ Premières lettres → {BOLD}M T W T F S S{RESET}
     for i, day in enumerate(days, start=1):
         print(f"  {i}. {day}")
 
-    root_options = list(origins.values())
-    random.shuffle(root_options)
-    letter_map: dict[str, str] = {}
-    print("\nOrigines :")
-    for idx, (root, meaning) in enumerate(root_options):
-        letter = chr(ord("A") + idx)
-        letter_map[root] = letter
-        print(f"  {letter}. {root} - {meaning}")
-
-    print("\nIndique la lettre correspondant à chaque jour :")
     score = 0
-    answers: dict[str, str] = {}
     for day in days:
-        reply = input(f"{day} -> ").strip().upper()
-        answers[day] = reply
-        correct_letter = letter_map[origins[day][0]]
-        if reply == correct_letter:
-            print(f"{GREEN}Bien vu ! ✅{RESET}")
+        print(f"Quelle est l’origine de {day} ?")
+        roots = list(origins.values())
+        random.shuffle(roots)
+        options = [f"{root} – {meaning}" for root, meaning in roots]
+        if ask_scored_choice(options, roots.index(origins[day])):
             score += 1
-        else:
-            print(f"{RED}Oups ! ❌{RESET}")
 
     total = len(days)
     print(f"\n{BOLD}Corrections :{RESET}")

@@ -6,7 +6,7 @@ DISPLAY_NAME = "Français : Présent de l'indicatif"
 
 from .logger import log_result
 from .randomization import shuffled
-from .utils import show_lesson
+from .utils import read_answer, quiz_session, show_lesson
 
 LESSON = """
 📚 **Le présent de l'indicatif : exprimer ce qui se passe maintenant**
@@ -306,16 +306,18 @@ QUESTIONS = [
 ]
 
 
+@quiz_session
 def main() -> None:
     """Affiche la leçon puis lance le quiz sur le présent de l'indicatif."""
 
     show_lesson(LESSON)
+    print("Tape Q pour quitter le quiz.")
     print("Tape la forme conjuguée du verbe entre parenthèses (accents acceptés ou non).")
     score = 0
     total = len(QUESTIONS)
     for index, question in enumerate(shuffled(QUESTIONS), start=1):
         print(f"\n{index}. {question['prompt']}")
-        answer = input("Forme conjuguée : ").strip().lower()
+        answer = read_answer("Forme conjuguée : ").lower()
         valid_answers = [option.lower() for option in question["answers"]]
         if answer in valid_answers:
             print("✅ Bravo !")

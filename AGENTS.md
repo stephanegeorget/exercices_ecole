@@ -11,6 +11,7 @@
 
 - Before adding or revising a quiz, read a comparable exercise and the shared helpers in `exercices/utils.py` and `exercices/logger.py`. See `ocean_currents.py` for retries and `anglais_school_uniform.py` for shuffled choices.
 - Display lesson text with `show_lesson` or `scroll_text`. Use `ask_choice_with_navigation` for multiple-choice questions, including true/false, so students can move the highlight with the arrows, confirm with Enter, or quit with Q. Handle invalid input without counting it as an answer.
+- Use `ask_scored_choice` for standard feedback or `choose_index` for custom actions. Both use the shared selector. Use `CheckboxPrompt` for multiple answers and `read_answer` for written responses. Apply `@quiz_session` to the round or exercise that should return to its menu on cancellation.
 - Shuffle independent questions each round and answer options per question, including retries. Keep each answer tied to its meaning after shuffling. Preserve order when it is essential to the task.
 - Save every completed scored quiz with `log_result(module_name, correct / total * 100)`. Use the stable module name without `.py`. Log once before optional error review. Leave incomplete attempts and practice corrections out of the score history.
 - Test navigation, shuffled scoring, early exit, and retries. Redirect `logger.LOG_FILE` to a temporary file and verify saved percentages with `get_scores`. Keep student logs out of commits.

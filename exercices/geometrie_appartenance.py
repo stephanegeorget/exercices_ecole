@@ -4,27 +4,12 @@ from __future__ import annotations
 
 DISPLAY_NAME = "Géométrie : Appartenance ∈ / ∉"
 
-import os
-import sys
 from dataclasses import dataclass
 from typing import List
 
 from .logger import log_result
 from .randomization import shuffled
-from .utils import show_lesson
-
-if os.name == "nt":
-    import msvcrt  # pragma: no cover - Windows specific
-else:  # pragma: no cover - attribute only used for type checking
-    msvcrt = None  # type: ignore[assignment]
-
-try:
-    import termios
-    import tty
-except ImportError:  # pragma: no cover - Windows fallback
-    termios = None  # type: ignore[assignment]
-    tty = None  # type: ignore[assignment]
-
+from .utils import choose_index, quiz_session, show_lesson
 
 BOLD = "\033[1m"
 CYAN = "\033[96m"
@@ -45,66 +30,14 @@ class Question:
 
 
 OPTIONS: List[str] = ["∈", "∉"]
-LEFT_KEYS = {"\x1b[D", "\xe0K"}
-RIGHT_KEYS = {"\x1b[C", "\xe0M"}
-ENTER_KEYS = {"\r", "\n", "\r\n"}
-
-
-def read_key() -> str:
-    """Lit une touche du clavier et renvoie sa représentation."""
-
-    if os.name == "nt" and msvcrt is not None:  # pragma: no cover - Windows only
-        key = msvcrt.getwch()
-        if key in ("\x00", "\xe0"):
-            key += msvcrt.getwch()
-        return key
-
-    if termios is None or tty is None:  # pragma: no cover - improbable fallback
-        return sys.stdin.read(1)
-
-    fd = sys.stdin.fileno()
-    old_settings = termios.tcgetattr(fd)
-    try:
-        tty.setraw(fd)
-        first = sys.stdin.read(1)
-        if first == "\x1b":
-            second = sys.stdin.read(1)
-            if second == "[":
-                third = sys.stdin.read(1)
-                return first + second + third
-            return first + second
-        return first
-    finally:
-        termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
 
 
 def choose_symbol() -> str:
-    """Permet à l'élève de choisir entre ∈ et ∉ avec les flèches."""
-
     options = shuffled(OPTIONS)
-    index = 0
-    prompt_printed = False
-    while True:
-        options_display = "  ".join(
-            f"[{symbol}]" if i == index else f" {symbol} "
-            for i, symbol in enumerate(options)
-        )
-        if not prompt_printed:
-            print("Utilise les flèches gauche/droite puis appuie sur Entrée.")
-            prompt_printed = True
-        print(f"\r{options_display}    ", end="", flush=True)
-        key = read_key()
-        if key in LEFT_KEYS:
-            index = (index - 1) % len(options)
-        elif key in RIGHT_KEYS:
-            index = (index + 1) % len(options)
-        elif key in ENTER_KEYS or key == "\r":
-            print()
-            return options[index]
-        elif key == "\x03":  # Ctrl+C
-            raise KeyboardInterrupt
+    return options[choose_index(options)]
 
 
+@quiz_session
 def main() -> None:
     """Affiche la leçon puis lance le quiz d'appartenance."""
 

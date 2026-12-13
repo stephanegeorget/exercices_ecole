@@ -3,7 +3,7 @@
 # Nom lisible de l'exercice pour le menu principal
 DISPLAY_NAME = "Géométrie : Notations des segments et droites"
 
-from .utils import show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 from .logger import log_result
 from .randomization import shuffled, shuffled_question
 
@@ -14,6 +14,7 @@ BOLD = "\033[1m"
 RESET = "\033[0m"
 
 
+@quiz_session
 def main() -> None:
     """Affiche la leçon puis un quiz sur les notations géométriques."""
 
@@ -105,19 +106,8 @@ Exemple d'intersection :
         q = shuffled_question(q)
         print(f"\nQuestion {i} :")
         print(q["figure"])
-        for j, choice in enumerate(q["choices"], start=1):
-            print(f"  {j}. {choice}")
-        try:
-            student = int(input("Votre réponse : ")) - 1
-        except ValueError:
-            student = -1
-        correct = q["answer"]
-        correct_text = q["choices"][correct]
-        if student == correct:
-            print(f"{GREEN}Exact ! ✅{RESET}")
+        if ask_scored_choice(q["choices"], q["answer"]):
             score += 1
-        else:
-            print(f"{RED}Non, la bonne réponse était {correct + 1}. {correct_text} ❌{RESET}")
 
     total = len(questions)
     print(f"\n{BOLD}Score final : {score}/{total}{RESET}")

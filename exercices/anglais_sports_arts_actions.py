@@ -7,7 +7,7 @@ from textwrap import dedent
 
 from .logger import log_result
 from .randomization import shuffled
-from .utils import show_lesson
+from .utils import ask_scored_choice, read_answer, quiz_session, show_lesson
 
 DISPLAY_NAME = "Anglais : Sports and arts actions"
 
@@ -114,7 +114,7 @@ def _translation_quiz(num_questions: int = 8) -> tuple[int, int]:
     sample = random.sample(TRANSLATION_ITEMS, k=min(num_questions, len(TRANSLATION_ITEMS)))
 
     for index, (french, english) in enumerate(sample, start=1):
-        answer = input(f"{index}. Comment dit-on '{french}' ? ").strip().lower()
+        answer = read_answer(f"{index}. Comment dit-on '{french}' ? ").strip().lower()
         if answer == english:
             print(f"{GREEN}Correct!{RESET}")
             score += 1
@@ -135,13 +135,10 @@ def _category_quiz(num_questions: int = 8) -> tuple[int, int]:
     sample = random.sample(all_actions, k=min(num_questions, len(all_actions)))
 
     for index, (action, expected) in enumerate(sample, start=1):
-        answer = input(f"{index}. '{action}' -> sport or arts? ").strip().lower()
-        accepted = "sport" if expected == "sport" else "arts"
-        if answer == accepted:
-            print(f"{GREEN}Yes!{RESET}")
+        print(f"{index}. '{action}' → sport or arts?")
+        options = shuffled(["sport", "arts"])
+        if ask_scored_choice(options, options.index(expected)):
             score += 1
-        else:
-            print(f"{RED}Not this time.{RESET} It is {accepted}.")
 
     total = len(sample)
     print(f"Score part 2: {score}/{total}\n")
@@ -154,20 +151,18 @@ def _pronunciation_quiz() -> tuple[int, int]:
     score = 0
 
     for word in shuffled(words):
-        sounds = ", ".join(shuffled(SOUND_GROUPS))
-        answer = input(f"Sound of the highlighted vowel in '{word}' ({sounds})? ").strip()
-        expected = next(sound for sound, group_words in SOUND_GROUPS.items() if word in group_words)
-        if answer == expected:
-            print(f"{GREEN}Great ear!{RESET}")
+        print(f"Quel son entends-tu dans « {word} » ?")
+        sounds = shuffled(SOUND_GROUPS)
+        expected = next(sound for sound, words_in_group in SOUND_GROUPS.items() if word in words_in_group)
+        if ask_scored_choice(sounds, sounds.index(expected)):
             score += 1
-        else:
-            print(f"{RED}Try again next time.{RESET} Expected: {expected}")
 
     total = len(words)
     print(f"Score part 3: {score}/{total}\n")
     return score, total
 
 
+@quiz_session
 def main() -> None:
     _show_lesson()
     part1_score, part1_total = _translation_quiz()

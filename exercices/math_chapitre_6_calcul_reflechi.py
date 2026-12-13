@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from .logger import log_result
 from .randomization import shuffled_question
-from .utils import ask_choice_with_navigation, show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 
 DISPLAY_NAME = "Maths : Chapitre 6 — calcul réfléchi (menu par exercice)"
 
@@ -19,22 +19,12 @@ def _ask_question(question: dict[str, object]) -> bool:
     print(f"\n{BOLD}{question['question']}{RESET}")
     question = shuffled_question(question)
     choices = question["choices"]
-    selected, _, wants_exit = ask_choice_with_navigation(choices)
-    if wants_exit:
-        raise KeyboardInterrupt
-    if selected is None or selected < 0:
-        print(f"{RED}Réponse invalide.{RESET}")
-        return False
-
-    ok = selected == question["answer"]
-    if ok:
-        print(f"{GREEN}Oui, c'est ça.{RESET}")
-    else:
-        print(f"{RED}Pas encore. On corrige ensemble.{RESET}")
+    ok = ask_scored_choice(choices, question["answer"])
     print(f"{CYAN}Indice / explication : {question['explain']}{RESET}")
     return ok
 
 
+@quiz_session
 def _run_guided_quiz(exercise_key: str, title: str, intro: str, questions: list[dict[str, object]]) -> None:
     show_lesson(
         f"""
@@ -483,11 +473,13 @@ Chaque quiz est découpé en mini-étapes pour ralentir le raisonnement :
         print("0. Retour")
         choice = input("Votre choix : ").strip()
 
-        if choice == "0":
+        if choice.strip().lower() in {"0", "q"}:
             break
 
         try:
             selected = int(choice) - 1
+            if selected < 0:
+                raise ValueError
             _, action = menu[selected]
         except (ValueError, IndexError):
             print(f"{RED}Choix invalide.{RESET}")

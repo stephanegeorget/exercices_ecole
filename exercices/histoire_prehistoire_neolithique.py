@@ -6,8 +6,8 @@ import random
 import textwrap
 
 from .logger import log_result
-from .randomization import shuffled
-from .utils import CheckboxPrompt, show_lesson
+from .randomization import shuffled, shuffled_choices
+from .utils import ask_scored_choice, quiz_session, CheckboxPrompt, show_lesson
 
 DISPLAY_NAME = "Histoire : De la Préhistoire au Néolithique"
 
@@ -26,11 +26,12 @@ LESSON = textwrap.dedent(
 ).strip()
 
 
+@quiz_session
 def main() -> None:
     """Affiche la leçon puis lance le quiz de 40 questions."""
 
     show_lesson(LESSON)
-    print("\nPlace au quiz ! Réponds en tapant le numéro ou 'vrai/faux' selon les consignes.")
+    print("\nPlace au quiz !")
 
     score = 0
     for index, question in enumerate(shuffled(QUESTIONS), start=1):
@@ -72,47 +73,15 @@ def main() -> None:
 
 
 def ask_true_false(prompt: str, answer: bool, explanation: str) -> bool:
-    """Pose une question Vrai/Faux et renvoie ``True`` si la réponse est correcte."""
-
-    print(prompt)
-    while True:
-        choice = input("Tape 'v' pour vrai ou 'f' pour faux : ").strip().lower()
-        if choice in {"v", "f"}:
-            break
-        print("Réponse attendue : 'v' ou 'f'.")
-
-    is_true = choice == "v"
-    if is_true == answer:
-        print("✅ Bonne réponse !", explanation)
-        return True
-    print("❌ Ce n'est pas ça.", explanation)
-    return False
+    return ask_single_choice(prompt, ["Vrai", "Faux"], 0 if answer else 1, explanation)
 
 
 def ask_single_choice(prompt: str, options: list[str], answer: int, explanation: str) -> bool:
-    """Pose une question à choix unique avec options mélangées."""
-
-    indexed_options = list(enumerate(options))
-    random.shuffle(indexed_options)
-
     print(prompt)
-    for idx, (_, option) in enumerate(indexed_options, start=1):
-        print(f"  {idx}. {option}")
-
-    while True:
-        raw = input("Votre choix : ").strip()
-        if raw.isdigit():
-            display_index = int(raw) - 1
-            if 0 <= display_index < len(indexed_options):
-                break
-        print("Entre un numéro parmi les propositions.")
-
-    original_index = indexed_options[display_index][0]
-    if original_index == answer:
-        print("✅ Correct !", explanation)
-        return True
-    print("❌ Mauvaise réponse.", explanation)
-    return False
+    choices, correct = shuffled_choices(options, answer)
+    result = ask_scored_choice(choices, correct)
+    print(explanation)
+    return result
 
 
 def ask_multi_choice(prompt: str, options: list[str], answers: set[int], explanation: str) -> bool:
@@ -129,7 +98,8 @@ def ask_multi_choice(prompt: str, options: list[str], answers: set[int], explana
     if selected_original_indexes == answers:
         print("✅ Exact !", explanation)
         return True
-    print("❌ Ce n'était pas le bon ensemble.", explanation)
+    expected = ", ".join(options[index] for index in sorted(answers))
+    print(f"❌ Bonnes réponses : {expected}.", explanation)
     return False
 
 

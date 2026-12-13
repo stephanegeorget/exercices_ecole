@@ -6,7 +6,7 @@ import random
 
 from .logger import log_result
 from .randomization import shuffled
-from .utils import ask_choice_with_navigation, show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 
 DISPLAY_NAME = "Géométrie : Triangles isocèles (baby steps)"
 
@@ -67,21 +67,10 @@ def _ask_baby_step(prompt: str, choices: list[str], answer: str, rng: random.Ran
     answer_index = candidates.index(answer)
 
     print(f"\n{prompt}")
-    selected, _, wants_exit = ask_choice_with_navigation(candidates)
-    if wants_exit:
-        raise KeyboardInterrupt
-    if selected is None or selected < 0:
-        print(f"{RED}Réponse invalide.{RESET}")
-        return False
-
-    if selected == answer_index:
-        print(f"{GREEN}Oui, c'est bien ça.{RESET}")
-        return True
-
-    print(f"{RED}Pas encore. La bonne réponse était : {answer}.{RESET}")
-    return False
+    return ask_scored_choice(candidates, answer_index)
 
 
+@quiz_session
 def main() -> None:
     lesson = f"""
 {CYAN}{BOLD}Calculer un angle dans un triangle isocèle (version lente, pas à pas){RESET}

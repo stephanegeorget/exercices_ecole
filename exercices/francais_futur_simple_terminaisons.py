@@ -6,7 +6,7 @@ DISPLAY_NAME = "Français : Futur simple (terminaisons)"
 
 from .logger import log_result
 from .randomization import shuffled
-from .utils import show_lesson
+from .utils import read_answer, quiz_session, show_lesson
 
 LESSON = """
 📘 **Le futur simple : les terminaisons à connaître**
@@ -246,16 +246,18 @@ QUESTIONS = [
 ]
 
 
+@quiz_session
 def main() -> None:
     """Affiche la leçon puis lance le quiz sur les terminaisons du futur simple."""
 
     show_lesson(LESSON)
+    print("Tape Q pour quitter le quiz.")
     print("Tape uniquement la terminaison manquante (exemple : ai, as, a, ons, ez, ont).")
     score = 0
     total = len(QUESTIONS)
     for index, question in enumerate(shuffled(QUESTIONS), start=1):
         print(f"\n{index}. {question['prompt']}")
-        answer = input("Terminaison : ").strip().lower().replace("-", "")
+        answer = read_answer("Terminaison : ").lower().replace("-", "")
         valid_answers = [option.lower() for option in question["answers"]]
         if answer in valid_answers:
             print("✅ Bravo !")

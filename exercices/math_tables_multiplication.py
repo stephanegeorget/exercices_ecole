@@ -8,9 +8,7 @@ DISPLAY_NAME = "Maths : Tables de multiplication"
 import random
 
 from .logger import get_scores, log_result
-from .utils import show_lesson
-
-LETTERS = ["a", "b", "c", "d", "e"]
+from .utils import ask_scored_choice, read_answer, quiz_session, show_lesson
 
 
 def multiplication_tables() -> str:
@@ -69,6 +67,7 @@ def _generate_question(
     return question, choices, answer_index
 
 
+@quiz_session
 def main() -> None:
     """Affiche les tables de multiplication puis un quiz."""
 
@@ -76,11 +75,13 @@ def main() -> None:
     print("Choisis le mode de quiz :")
     print("  1. Toutes les tables (aléatoire)")
     print("  2. Une table en particulier")
-    choice = input("Votre choix : ").strip()
+    choice = read_answer("Votre choix (1, 2 ou Q pour quitter) : ")
+    while choice not in {"1", "2"}:
+        choice = read_answer("Choisis 1, 2 ou Q pour quitter : ")
     table_choice: int | None = None
     if choice == "2":
         while True:
-            answer = input("Quelle table veux-tu réviser (1-10) ? ").strip()
+            answer = read_answer("Quelle table veux-tu réviser (1-10) ? ").strip()
             if answer.isdigit() and 1 <= int(answer) <= 10:
                 table_choice = int(answer)
                 break
@@ -96,23 +97,9 @@ def main() -> None:
     total = 20
     for i in range(1, total + 1):
         question, choices, answer = _generate_question(hard_mode, table_choice)
-        letters = LETTERS[: len(choices)]
         print(f"\nQuestion {i}: {question}")
-        for letter, choice in zip(letters, choices):
-            print(f"  {letter}. {choice}")
-        student = input("Votre réponse : ").strip().lower()
-        if student in letters:
-            index = letters.index(student)
-        elif student.isdigit() and int(student) in choices:
-            index = choices.index(int(student))
-        else:
-            index = -1
-        correct_text = choices[answer]
-        if index == answer:
-            print("Exact ! ✅")
+        if ask_scored_choice(list(map(str, choices)), answer, numeric_answers=True):
             score += 1
-        else:
-            print(f"Non, la bonne réponse était {letters[answer]}. {correct_text} ❌")
 
     print(f"\nScore final : {score}/{total}")
     log_result("math_tables_multiplication", score / total * 100)

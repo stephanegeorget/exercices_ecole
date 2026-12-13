@@ -7,7 +7,7 @@ from textwrap import dedent
 
 from .logger import log_result
 from .randomization import shuffled
-from .utils import ask_choice_with_navigation, show_lesson
+from .utils import ask_scored_choice, read_answer, quiz_session, show_lesson
 
 DISPLAY_NAME = "Anglais : School uniform vocabulary"
 
@@ -62,18 +62,9 @@ def _quiz_en_from_fr(item: dict[str, str], pool: list[dict[str, str]]) -> bool:
     random.shuffle(options)
 
     print(f"\n{BOLD}Quiz 1/2{RESET} — {prompt}")
-    selected, _, wants_exit = ask_choice_with_navigation(options)
-    if wants_exit:
-        raise KeyboardInterrupt
-    if selected is None or selected < 0:
-        print(f"{RED}Réponse invalide.{RESET}")
-        return False
-
-    ok = options[selected] == item["en"]
+    ok = ask_scored_choice(options, options.index(item["en"]))
     if ok:
-        print(f"{GREEN}Bravo !{RESET} {item['en']} = {item['fr']}.")
-    else:
-        print(f"{RED}Raté.{RESET} La bonne réponse était : {item['en']}.")
+        print(f"{item['en']} = {item['fr']}.")
     return ok
 
 
@@ -84,18 +75,9 @@ def _quiz_fr_from_en(item: dict[str, str], pool: list[dict[str, str]]) -> bool:
     random.shuffle(options)
 
     print(f"\n{BOLD}Quiz 2/2{RESET} — {prompt}")
-    selected, _, wants_exit = ask_choice_with_navigation(options)
-    if wants_exit:
-        raise KeyboardInterrupt
-    if selected is None or selected < 0:
-        print(f"{RED}Réponse invalide.{RESET}")
-        return False
-
-    ok = options[selected] == item["fr"]
+    ok = ask_scored_choice(options, options.index(item["fr"]))
     if ok:
-        print(f"{GREEN}Excellent !{RESET} {item['en']} signifie {item['fr']}.")
-    else:
-        print(f"{RED}Raté.{RESET} La bonne réponse était : {item['fr']}.")
+        print(f"{item['en']} = {item['fr']}.")
     return ok
 
 
@@ -104,10 +86,7 @@ def _copy_word(item: dict[str, str]) -> bool:
     print(f"\n{BOLD}Écriture clavier{RESET}")
     print(f"Recopie le mot/les mots en anglais : {item['fr']}")
     print(f"Modèle à compléter : {CYAN}{mask}{RESET}")
-    typed = input("Ta réponse : ").strip().lower()
-
-    if typed == "q":
-        raise KeyboardInterrupt
+    typed = read_answer("Ta réponse : ").lower()
 
     ok = typed == item["en"].lower()
     if ok:
@@ -117,6 +96,7 @@ def _copy_word(item: dict[str, str]) -> bool:
     return ok
 
 
+@quiz_session
 def main() -> None:
     lesson = dedent(
         f"""

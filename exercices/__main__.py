@@ -233,7 +233,7 @@ def main():
 
     while True:
         choice = _display_category_menu()
-        if choice == "0":
+        if choice.strip().lower() in {"0", "q"}:
             break
 
         update_index = len(CATEGORIES) + 1
@@ -252,7 +252,7 @@ def main():
 
         while True:
             sub_choice = _display_exercise_menu(category_name, modules)
-            if sub_choice == "0":
+            if sub_choice.strip().lower() in {"0", "q"}:
                 print()
                 break
 

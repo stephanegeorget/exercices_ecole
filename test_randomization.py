@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from exercices import francais_imparfait_passe_simple as verbs
 from exercices import francais_passe_compose_terminaisons as grammar
-from exercices import logger, star_wars_quiz
+from exercices import logger, star_wars_quiz, utils
 from exercices import math_association_facteurs_images as factors
 from exercices import math_chapitre_6_calcul_reflechi as arithmetic
 from exercices import math_tables_multiplication as tables
@@ -47,7 +47,7 @@ class RandomizationTest(unittest.TestCase):
         first = bank[-1]
         output = self.output.getvalue()
         self.assertTrue(output.startswith("1. " + first["question"]))
-        self.assertIn("Mauvaise réponse : " + first["options"][first["answer"]], output)
+        self.assertIn("Réponse attendue : " + first["options"][first["answer"]], output)
         self.assertEqual(
             logger.get_scores("star_wars_quiz"), [(len(bank) - 1) / len(bank) * 100]
         )
@@ -56,7 +56,10 @@ class RandomizationTest(unittest.TestCase):
     def test_verbs_keep_their_tenses(self):
         replies = []
         for question in reversed(verbs.QUESTIONS):
-            replies.extend(reversed(question["tenses"]))
+            remaining = list(reversed(verbs.TENSE_LABELS))
+            for tense in reversed(question["tenses"]):
+                replies.append(str(remaining.index(tense) + 1))
+                remaining.remove(tense)
             replies.append(
                 verbs.LETTERS[len(question["options"]) - 1 - question["answer"]]
             )
@@ -79,7 +82,7 @@ class RandomizationTest(unittest.TestCase):
             {"question": "Suite", "choices": ["3", "4"], "answer": 1, "explain": ""},
         ]
         with patch.object(
-            arithmetic,
+            utils,
             "ask_choice_with_navigation",
             side_effect=[(1, [], False), (0, [], False)],
         ) as ask:

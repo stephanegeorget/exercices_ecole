@@ -6,7 +6,7 @@ DISPLAY_NAME = "Français : Imparfait ou passé simple ?"
 
 from .logger import log_result
 from .randomization import shuffled, shuffled_choices
-from .utils import show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 
 LESSON = """
 📚 **L'imparfait et le passé simple : deux temps du récit**
@@ -44,24 +44,11 @@ Ils ne racontent pas la même chose :
 Prêt·e ? Lis chaque phrase, choisis le temps qui convient et vérifie ton intuition !
 """
 
-TENSE_INFO = {
-    "imparfait": ("i", "imparfait"),
-    "passé simple": ("p", "passé simple"),
-    "autre": (
-        "a",
-        "autre temps (présent, futur, conditionnel, subjonctif, etc.)",
-    ),
+TENSE_LABELS = {
+    "imparfait": "imparfait",
+    "passé simple": "passé simple",
+    "autre": "autre temps (présent, futur, conditionnel, subjonctif, etc.)",
 }
-
-
-def _normalise_tense_answer(raw: str) -> str:
-    """Normalise la saisie de l'élève en renvoyant la clé de temps attendue."""
-
-    answer = raw.strip().lower()
-    for key, (short, label) in TENSE_INFO.items():
-        if answer in {key, short, label.lower()}:
-            return key
-    return ""
 
 
 QUESTIONS = [
@@ -281,14 +268,12 @@ QUESTIONS = [
 LETTERS = ["a", "b", "c", "d"]
 
 
+@quiz_session
 def main() -> None:
     """Affiche la leçon puis propose un quiz de 30 questions."""
 
     show_lesson(LESSON)
-    print(
-        "Quiz : identifie d'abord le temps de chaque verbe (i, p, a),"
-        " puis choisis la bonne réponse (a, b, c…)."
-    )
+    print("Identifie le temps de chaque verbe, puis complète la phrase.")
     score = 0
     for index, item in enumerate(shuffled(QUESTIONS), start=1):
         question = item["question"]
@@ -300,39 +285,19 @@ def main() -> None:
         for letter, option in zip(letters, options):
             print(f"  {letter}. {option}")
 
-        remaining_tenses = shuffled(TENSE_INFO)
+        remaining_tenses = shuffled(TENSE_LABELS)
         for opt_index, option in enumerate(options):
             expected_tense = tenses[opt_index]
-            expected_key, expected_label = TENSE_INFO[expected_tense]
-            print(f"\n🔍 Quel est le temps du verbe {letters[opt_index]}. {option} ?")
-            print("Choix possibles :")
-            for tense_name in remaining_tenses:
-                short, label = TENSE_INFO[tense_name]
-                print(f"  {short}. {label}")
-            raw_choice = input("Votre choix : ")
-            student_choice = _normalise_tense_answer(raw_choice)
-            if student_choice == expected_tense:
-                print("Exact, tu as identifié le bon temps ! ✅")
+            print(f"Quel est le temps du verbe « {option} » ?")
+            labels = [TENSE_LABELS[tense] for tense in remaining_tenses]
+            if ask_scored_choice(labels, remaining_tenses.index(expected_tense)):
                 score += 1
-            else:
-                print(
-                    f"Non, {option} est au {expected_label}. ({expected_key}) ❌"
-                )
-            if expected_tense in remaining_tenses:
-                remaining_tenses.remove(expected_tense)
+            remaining_tenses.remove(expected_tense)
 
         print("\nMaintenant, choisis le verbe qui complète la phrase :")
-        for letter, option in zip(letters, options):
-            print(f"  {letter}. {option}")
-        student = input("Votre réponse : ").strip().lower()
-        chosen = letters.index(student) if student in letters else -1
-        correct_letter = letters[answer]
-        correct_text = options[answer]
-        if chosen == answer:
-            print("Exact ! ✅")
+        if ask_scored_choice(options, answer):
             score += 1
         else:
-            print(f"Non, la bonne réponse était {correct_letter}. {correct_text} ❌")
             explanation = item.get("context")
             if explanation:
                 print(f"ℹ️ {explanation}")

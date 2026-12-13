@@ -3,7 +3,7 @@
 # Nom lisible de l'exercice pour le menu principal
 DISPLAY_NAME = "Physique : Propriétés de l'eau liquide"
 
-from .utils import show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 from .logger import log_result
 from .randomization import shuffled, shuffled_question
 
@@ -14,6 +14,7 @@ BOLD = "\033[1m"
 RESET = "\033[0m"
 
 
+@quiz_session
 def main() -> None:
     """Présente la leçon puis un quiz corrigé."""
 
@@ -76,24 +77,13 @@ c) Éprouvette graduée :
         },
     ]
 
-    print("Quiz : réponds à chaque question en choisissant le numéro de la bonne réponse.")
+    print("Quiz : choisis la bonne réponse.")
     score = 0
     for i, q in enumerate(shuffled(questions), start=1):
         q = shuffled_question(q)
         print(f"\nQuestion {i}: {q['question']}")
-        for j, choice in enumerate(q["choices"], start=1):
-            print(f"  {j}. {choice}")
-        try:
-            student = int(input("Votre réponse : ")) - 1
-        except ValueError:
-            student = -1
-        correct = q["answer"]
-        correct_text = q["choices"][correct]
-        if student == correct:
-            print(f"{GREEN}Exact ! ✅{RESET}")
+        if ask_scored_choice(q["choices"], q["answer"]):
             score += 1
-        else:
-            print(f"{RED}Non, la bonne réponse était {correct + 1}. {correct_text} ❌{RESET}")
 
     total = len(questions)
     print(f"\n{BOLD}Score final : {score}/{total}{RESET}")

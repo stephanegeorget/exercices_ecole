@@ -2,7 +2,7 @@
 
 from .logger import log_result
 from .randomization import shuffled_question
-from .utils import ask_choice_with_navigation, show_lesson
+from .utils import ask_scored_choice, quiz_session, show_lesson
 
 DISPLAY_NAME = "Maths : Exercices 2-3-4 guidés (raisonnement pas à pas)"
 
@@ -13,6 +13,7 @@ BOLD = "\033[1m"
 RESET = "\033[0m"
 
 
+@quiz_session
 def main() -> None:
     """Affiche un rappel puis un quiz guidé sur les exercices 2, 3 et 4."""
 
@@ -322,19 +323,8 @@ Prêt ? On déroule le raisonnement étape par étape.
     for i, q in enumerate(questions, start=1):
         q = shuffled_question(q)
         print(f"\nQuestion {i}: {q['question']}")
-        student, option_letters, quit_requested = ask_choice_with_navigation(q["choices"])
-        if quit_requested:
-            print("\nFin du quiz demandée. Retour au menu.\n")
-            return
-
-        correct = q["answer"]
-        if student == correct:
-            print(f"{GREEN}Exact ! ✅{RESET}")
+        if ask_scored_choice(q["choices"], q["answer"]):
             score += 1
-        else:
-            correct_letter = option_letters[correct]
-            correct_text = q["choices"][correct]
-            print(f"{RED}Incorrect. Bonne réponse : {correct_letter}) {correct_text} ❌{RESET}")
 
     total = len(questions)
     print(f"\n{BOLD}Score final : {score}/{total}{RESET}")
