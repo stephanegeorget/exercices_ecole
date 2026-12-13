@@ -19,7 +19,8 @@ pôles. Ils y chauffent davantage l’océan. Ce chauffage inégal contribue
 aussi à créer les vents. En soufflant sur la mer, les vents entraînent
 l’eau de surface.
 
-Imagine deux litres d’eau de mer aussi salée, l’un à 5 °C et l’autre à 20 °C.
+Compare deux échantillons d’un litre d’eau de mer de même salinité.
+L’un est à 5 °C et l’autre à 20 °C.
 Le litre froid est plus lourd. On dit que son eau est plus dense.
 Dans la mer, cette eau peut plonger sous l’eau chaude, qui tend à remonter.
 Le sel compte aussi : plus l’eau est salée, plus elle est dense à température
