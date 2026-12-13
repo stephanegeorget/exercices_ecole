@@ -29,31 +29,16 @@ def _generate_choices(n: int, m: int, hard_mode: bool) -> list[int]:
     """Create answer choices for ``n × m`` respecting difficulty."""
 
     correct = n * m
-    wrong: set[int] = set()
-
-    if hard_mode:
-        variations = [(n - 1, m), (n + 1, m), (n, m - 1), (n, m + 1)]
-        if random.random() < 0.5:
-            idx = random.randrange(len(variations))
-            variations[idx] = (n - 1, m + 1)
-        for a, b in variations:
-            product = a * b
-            if product != correct:
-                wrong.add(product)
-        while len(wrong) < 4:
-            candidate = correct + random.choice([-3, -2, -1, 1, 2, 3])
-            if candidate != correct:
-                wrong.add(candidate)
-    else:
-        while len(wrong) < 2:
-            a = random.randint(1, 5)
-            b = random.randint(1, 5)
-            if a + b > 3:
-                product = (n + a) * (m + b)
-                if product != correct:
-                    wrong.add(product)
-
-    choices = list(wrong) + [correct]
+    # Neighbouring table entries and small counting errors on either side.
+    offsets = {1, 2, 3, n, m}
+    candidates = {
+        correct + sign * offset
+        for offset in offsets
+        for sign in (-1, 1)
+        if correct + sign * offset >= 0
+    }
+    wrong = random.sample(sorted(candidates), 4 if hard_mode else 2)
+    choices = [correct, *wrong]
     random.shuffle(choices)
     return choices
 

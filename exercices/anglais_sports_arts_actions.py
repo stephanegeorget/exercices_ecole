@@ -6,6 +6,7 @@ import random
 from textwrap import dedent
 
 from .logger import log_result
+from .randomization import shuffled
 from .utils import show_lesson
 
 DISPLAY_NAME = "Anglais : Sports and arts actions"
@@ -152,8 +153,9 @@ def _pronunciation_quiz() -> tuple[int, int]:
     words = ["swim", "ride", "skate", "play", "sing", "dive", "paint", "ski", "guitar", "bike"]
     score = 0
 
-    for word in words:
-        answer = input(f"Sound of the highlighted vowel in '{word}' ([ɪ], [iː], [aɪ], [eɪ])? ").strip()
+    for word in shuffled(words):
+        sounds = ", ".join(shuffled(SOUND_GROUPS))
+        answer = input(f"Sound of the highlighted vowel in '{word}' ({sounds})? ").strip()
         expected = next(sound for sound, group_words in SOUND_GROUPS.items() if word in group_words)
         if answer == expected:
             print(f"{GREEN}Great ear!{RESET}")

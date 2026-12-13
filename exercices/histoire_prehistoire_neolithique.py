@@ -6,6 +6,7 @@ import random
 import textwrap
 
 from .logger import log_result
+from .randomization import shuffled
 from .utils import CheckboxPrompt, show_lesson
 
 DISPLAY_NAME = "Histoire : De la Préhistoire au Néolithique"
@@ -32,7 +33,7 @@ def main() -> None:
     print("\nPlace au quiz ! Réponds en tapant le numéro ou 'vrai/faux' selon les consignes.")
 
     score = 0
-    for index, question in enumerate(QUESTIONS, start=1):
+    for index, question in enumerate(shuffled(QUESTIONS), start=1):
         print("\n" + "=" * 70)
         print(f"Question {index}/{len(QUESTIONS)}")
         q_type = question["type"]
@@ -135,13 +136,13 @@ def ask_multi_choice(prompt: str, options: list[str], answers: set[int], explana
 QUESTIONS: list[dict[str, object]] = [
     {
         "type": "tf",
-        "prompt": "1️⃣ La Préhistoire commence avec l'apparition des premiers hominidés.",
+        "prompt": "La Préhistoire commence avec l'apparition des premiers hominidés.",
         "answer": True,
         "explanation": "Elle couvre toute la période précédant l'invention de l'écriture.",
     },
     {
         "type": "tf",
-        "prompt": "2️⃣ L'invention de l'écriture marque la fin de la Préhistoire.",
+        "prompt": "L'invention de l'écriture marque la fin de la Préhistoire.",
         "answer": True,
         "explanation": "On parle ensuite d'Histoire car les sociétés laissent des textes.",
     },
@@ -172,7 +173,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "3️⃣ Homo sapiens a cohabité un temps avec les Néandertaliens en Europe.",
+        "prompt": "Homo sapiens a cohabité un temps avec les Néandertaliens en Europe.",
         "answer": True,
         "explanation": "Les deux groupes se croisent pendant plusieurs millénaires.",
     },
@@ -185,7 +186,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "4️⃣ Homo sapiens atteint l'Australie avant l'Amérique.",
+        "prompt": "Homo sapiens atteint l'Australie avant l'Amérique.",
         "answer": True,
         "explanation": "Les traversées vers l'Australie datent d'environ 50 000 ans, l'Amérique est peuplée bien plus tard.",
     },
@@ -198,13 +199,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "5️⃣ Le campement de Pincevent montre un peuple d'agriculteurs sédentaires.",
+        "prompt": "Le campement de Pincevent montre un peuple d'agriculteurs sédentaires.",
         "answer": False,
         "explanation": "Il s'agit d'un campement de chasseurs nomades spécialisés dans le renne.",
     },
     {
         "type": "tf",
-        "prompt": "6️⃣ Au Paléolithique, la plupart des groupes sont nomades.",
+        "prompt": "Au Paléolithique, la plupart des groupes sont nomades.",
         "answer": True,
         "explanation": "Ils se déplacent pour suivre les animaux et les ressources.",
     },
@@ -224,13 +225,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "7️⃣ Un lissoir sert à assouplir les peaux.",
+        "prompt": "Un lissoir sert à assouplir les peaux.",
         "answer": True,
         "explanation": "Cet outil en os permet d'obtenir un cuir plus souple.",
     },
     {
         "type": "tf",
-        "prompt": "8️⃣ Les pigments de Lascaux proviennent de minéraux comme l'ocre.",
+        "prompt": "Les pigments de Lascaux proviennent de minéraux comme l'ocre.",
         "answer": True,
         "explanation": "Les artistes broient des terres colorées (ocre, manganèse, charbon).",
     },
@@ -243,7 +244,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "9️⃣ On peut encore visiter librement la grotte originale de Lascaux.",
+        "prompt": "On peut encore visiter librement la grotte originale de Lascaux.",
         "answer": False,
         "explanation": "Elle est fermée pour éviter la détérioration des peintures.",
     },
@@ -260,7 +261,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "🔟 Les peintures de Lascaux datent d'environ 18 000 ans.",
+        "prompt": "Les peintures de Lascaux datent d'environ 18 000 ans.",
         "answer": True,
         "explanation": "Elles appartiennent au Magdalénien du Paléolithique supérieur.",
     },
@@ -273,13 +274,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "1️⃣1️⃣ Les artistes préhistoriques obtiennent le noir grâce au charbon de bois.",
+        "prompt": "Les artistes préhistoriques obtiennent le noir grâce au charbon de bois.",
         "answer": True,
         "explanation": "Le charbon écrasé donne un pigment sombre facile à appliquer.",
     },
     {
         "type": "tf",
-        "prompt": "1️⃣2️⃣ La néolithisation commence au Proche-Orient avant d'atteindre l'Europe.",
+        "prompt": "La néolithisation commence au Proche-Orient avant d'atteindre l'Europe.",
         "answer": True,
         "explanation": "Les premiers villages agricoles se situent au Croissant fertile.",
     },
@@ -299,7 +300,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "1️⃣3️⃣ Au Néolithique, les communautés deviennent sédentaires.",
+        "prompt": "Au Néolithique, les communautés deviennent sédentaires.",
         "answer": True,
         "explanation": "Les maisons se regroupent en villages près des champs.",
     },
@@ -316,7 +317,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "1️⃣4️⃣ Les céréales cultivées sont broyées grâce à des meules.",
+        "prompt": "Les céréales cultivées sont broyées grâce à des meules.",
         "answer": True,
         "explanation": "Meule dormante et molette transforment le grain en farine.",
     },
@@ -329,7 +330,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "1️⃣5️⃣ Les surplus agricoles sont stockés dans des silos et des jarres.",
+        "prompt": "Les surplus agricoles sont stockés dans des silos et des jarres.",
         "answer": True,
         "explanation": "Cela sécurise l'alimentation d'une année sur l'autre.",
     },
@@ -346,13 +347,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "1️⃣6️⃣ Le Néolithique débute autour de 10 000 ans avant notre ère.",
+        "prompt": "Le Néolithique débute autour de 10 000 ans avant notre ère.",
         "answer": True,
         "explanation": "Les premiers indices agricoles datent d'entre -10 000 et -9 000.",
     },
     {
         "type": "tf",
-        "prompt": "1️⃣7️⃣ La métallurgie du fer appartient déjà au Néolithique.",
+        "prompt": "La métallurgie du fer appartient déjà au Néolithique.",
         "answer": False,
         "explanation": "Le travail du fer se développe bien plus tard, à l'Âge du fer.",
     },
@@ -365,7 +366,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "1️⃣8️⃣ Les premières maisons néolithiques sont regroupées en villages.",
+        "prompt": "Les premières maisons néolithiques sont regroupées en villages.",
         "answer": True,
         "explanation": "La vie collective s'organise autour de places, foyers et silos.",
     },
@@ -436,7 +437,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "2️⃣0️⃣ Les villages néolithiques s'installent près d'un point d'eau.",
+        "prompt": "Les villages néolithiques s'installent près d'un point d'eau.",
         "answer": True,
         "explanation": "L'eau est indispensable pour boire, irriguer et façonner l'argile.",
     },

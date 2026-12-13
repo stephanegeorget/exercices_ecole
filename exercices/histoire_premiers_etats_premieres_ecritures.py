@@ -6,6 +6,7 @@ import textwrap
 
 from .histoire_prehistoire_neolithique import ask_multi_choice, ask_single_choice, ask_true_false
 from .logger import log_result
+from .randomization import shuffled
 from .utils import show_lesson
 
 DISPLAY_NAME = "Histoire : Premiers États et premières écritures"
@@ -46,7 +47,7 @@ def main() -> None:
     print("\nPlace au quiz ! Réponds en tapant le numéro ou 'vrai/faux' selon les consignes.")
 
     score = 0
-    for index, question in enumerate(QUESTIONS, start=1):
+    for index, question in enumerate(shuffled(QUESTIONS), start=1):
         print("\n" + "=" * 70)
         print(f"Question {index}/{len(QUESTIONS)}")
         q_type = question["type"]
@@ -84,7 +85,7 @@ def main() -> None:
 QUESTIONS: list[dict[str, object]] = [
     {
         "type": "tf",
-        "prompt": "1. Les premiers États naissent vers le IVe-IIIe millénaire av. J.-C.",
+        "prompt": "Les premiers États naissent vers le IVe-IIIe millénaire av. J.-C.",
         "answer": True,
         "explanation": "Les premières cités-États se structurent très tôt autour des grands fleuves.",
     },
@@ -104,7 +105,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "4. 'Mésopotamie' veut dire 'pays entre deux fleuves'.",
+        "prompt": "'Mésopotamie' veut dire 'pays entre deux fleuves'.",
         "answer": True,
         "explanation": "Le nom grec fait référence au Tigre et à l'Euphrate.",
     },
@@ -117,13 +118,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "6. Les premières villes se regroupent près des fleuves pour l'eau, les transports et l'irrigation.",
+        "prompt": "Les premières villes se regroupent près des fleuves pour l'eau, les transports et l'irrigation.",
         "answer": True,
         "explanation": "Les cours d'eau fournissent ressources et voies de communication.",
     },
     {
         "type": "tf",
-        "prompt": "7. Sans irrigation, les champs mésopotamiens se dessèchent rapidement.",
+        "prompt": "Sans irrigation, les champs mésopotamiens se dessèchent rapidement.",
         "answer": True,
         "explanation": "Le contrôle de l'eau est vital dans ces régions à climat chaud.",
     },
@@ -136,19 +137,19 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "9. Les pictogrammes mésopotamiens apparaissent vers 3500 av. J.-C.",
+        "prompt": "Les pictogrammes mésopotamiens apparaissent vers 3500 av. J.-C.",
         "answer": True,
         "explanation": "Ce sont les plus anciennes écritures mentionnées dans la leçon.",
     },
     {
         "type": "tf",
-        "prompt": "10. Un pictogramme est un dessin simple représentant un objet ou une action.",
+        "prompt": "Un pictogramme est un dessin simple représentant un objet ou une action.",
         "answer": True,
         "explanation": "Les premiers signes reproduisent directement ce qu'ils évoquent.",
     },
     {
         "type": "tf",
-        "prompt": "11. Les pictogrammes sont rangés dans des cases bien séparées.",
+        "prompt": "Les pictogrammes sont rangés dans des cases bien séparées.",
         "answer": False,
         "explanation": "Contrairement au cunéiforme, ils ne sont pas encore compartimentés.",
     },
@@ -168,13 +169,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "13. L'écriture cunéiforme transforme les dessins en clous en forme de coin.",
+        "prompt": "L'écriture cunéiforme transforme les dessins en clous en forme de coin.",
         "answer": True,
         "explanation": "D'un tracé courbe, on passe à des empreintes triangulaires.",
     },
     {
         "type": "tf",
-        "prompt": "14. Le cunéiforme est inventé dans la même région que les pictogrammes.",
+        "prompt": "Le cunéiforme est inventé dans la même région que les pictogrammes.",
         "answer": True,
         "explanation": "Il s'agit toujours de la Mésopotamie.",
     },
@@ -187,7 +188,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "16. Les signes cunéiformes sont souvent disposés dans de grands compartiments.",
+        "prompt": "Les signes cunéiformes sont souvent disposés dans de grands compartiments.",
         "answer": True,
         "explanation": "La leçon précise que les clous sont répartis dans des cases.",
     },
@@ -214,19 +215,19 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "20. Les hiéroglyphes mélangent dessins et signes pour les sons.",
+        "prompt": "Les hiéroglyphes mélangent dessins et signes pour les sons.",
         "answer": True,
         "explanation": "On y trouve des idéogrammes mais aussi des symboles alphabétiques.",
     },
     {
         "type": "tf",
-        "prompt": "21. Les scribes appartiennent à une élite très instruite.",
+        "prompt": "Les scribes appartiennent à une élite très instruite.",
         "answer": True,
         "explanation": "La connaissance de l'écriture est rare et valorisée.",
     },
     {
         "type": "tf",
-        "prompt": "22. Tout le monde sait lire et écrire dans ces sociétés.",
+        "prompt": "Tout le monde sait lire et écrire dans ces sociétés.",
         "answer": False,
         "explanation": "La maîtrise de l'écrit est réservée à quelques spécialistes.",
     },
@@ -239,13 +240,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "24. La compétence des scribes leur donne un statut prestigieux.",
+        "prompt": "La compétence des scribes leur donne un statut prestigieux.",
         "answer": True,
         "explanation": "Ils travaillent auprès des autorités politiques et religieuses.",
     },
     {
         "type": "tf",
-        "prompt": "25. Les scribes permettent de contrôler les échanges et les taxes.",
+        "prompt": "Les scribes permettent de contrôler les échanges et les taxes.",
         "answer": True,
         "explanation": "Ils consignent contrats, marchandises et prélèvements.",
     },
@@ -258,7 +259,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "27. Sans scribes, il serait difficile de conserver des archives durables.",
+        "prompt": "Sans scribes, il serait difficile de conserver des archives durables.",
         "answer": True,
         "explanation": "Ils sont indispensables pour fixer et transmettre l'information écrite.",
     },
@@ -271,13 +272,13 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "29. Le pharaon rend la justice et assure le bien-être de ses sujets.",
+        "prompt": "Le pharaon rend la justice et assure le bien-être de ses sujets.",
         "answer": True,
         "explanation": "Son pouvoir inclut la protection et l'arbitrage des conflits.",
     },
     {
         "type": "tf",
-        "prompt": "30. Les premiers États se développent grâce aux ressources des fleuves.",
+        "prompt": "Les premiers États se développent grâce aux ressources des fleuves.",
         "answer": True,
         "explanation": "L'eau, la fertilité et le transport fluvial favorisent leur essor.",
     },
@@ -290,7 +291,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "32. Les hiéroglyphes peuvent être gravés ou peints selon le support.",
+        "prompt": "Les hiéroglyphes peuvent être gravés ou peints selon le support.",
         "answer": True,
         "explanation": "Pierre et bois sont gravés, le papyrus est plutôt peint.",
     },
@@ -307,7 +308,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "35. Les hiéroglyphes peuvent se lire en colonnes verticales du haut vers le bas.",
+        "prompt": "Les hiéroglyphes peuvent se lire en colonnes verticales du haut vers le bas.",
         "answer": True,
         "explanation": "La leçon mentionne cette disposition dans les représentations de scribes.",
     },
@@ -338,7 +339,7 @@ QUESTIONS: list[dict[str, object]] = [
     },
     {
         "type": "tf",
-        "prompt": "39. Les premières écritures naissent dans des régions où s'organisent les premiers États.",
+        "prompt": "Les premières écritures naissent dans des régions où s'organisent les premiers États.",
         "answer": True,
         "explanation": "La gestion des villes et des stocks crée le besoin d'écrire.",
     },

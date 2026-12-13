@@ -5,6 +5,7 @@ from __future__ import annotations
 DISPLAY_NAME = "Français : ai/es/est/et et son/sont"
 
 from .logger import log_result
+from .randomization import shuffled, shuffled_choices
 from .utils import ask_choice_with_navigation, show_lesson
 
 LESSON = """
@@ -43,77 +44,77 @@ EXERCISES = [
         "choices": ["ai", "es", "est", "et"],
         "questions": [
             {
-                "prompt": "1. J'__ perdu ma gomme.",
+                "prompt": "J'__ perdu ma gomme.",
                 "answer": 0,
                 "explanation": "Avec le sujet 'je' et le verbe avoir, on écrit 'ai'.",
             },
             {
-                "prompt": "2. Tu __ en avance ce matin.",
+                "prompt": "Tu __ en avance ce matin.",
                 "answer": 1,
                 "explanation": "Avec le sujet 'tu' et le verbe être, on écrit 'es'.",
             },
             {
-                "prompt": "3. Le cartable __ sous la table.",
+                "prompt": "Le cartable __ sous la table.",
                 "answer": 2,
                 "explanation": "Sujet singulier + verbe être : on écrit 'est'.",
             },
             {
-                "prompt": "4. Nina prend son cahier __ son livre.",
+                "prompt": "Nina prend son cahier __ son livre.",
                 "answer": 3,
                 "explanation": "Ici, on relie deux groupes : on écrit la conjonction 'et'.",
             },
             {
-                "prompt": "5. Tu __ mon meilleur ami.",
+                "prompt": "Tu __ mon meilleur ami.",
                 "answer": 1,
                 "explanation": "Sujet 'tu' + verbe être : 'es'.",
             },
             {
-                "prompt": "6. J'__ très faim après le sport.",
+                "prompt": "J'__ très faim après le sport.",
                 "answer": 0,
                 "explanation": "Sujet 'j'' + verbe avoir : 'ai'.",
             },
             {
-                "prompt": "7. Mon frère __ dans la cour.",
+                "prompt": "Mon frère __ dans la cour.",
                 "answer": 2,
                 "explanation": "Sujet singulier (mon frère) + être : 'est'.",
             },
             {
-                "prompt": "8. Lila __ Tom jouent aux billes.",
+                "prompt": "Lila __ Tom jouent aux billes.",
                 "answer": 3,
                 "explanation": "On coordonne deux noms : il faut 'et'.",
             },
             {
-                "prompt": "9. J'__ un nouveau stylo bleu.",
+                "prompt": "J'__ un nouveau stylo bleu.",
                 "answer": 0,
                 "explanation": "Le verbe avoir au présent avec 'je' s'écrit 'ai'.",
             },
             {
-                "prompt": "10. Tu __ prêt pour la dictée ?",
+                "prompt": "Tu __ prêt pour la dictée ?",
                 "answer": 1,
                 "explanation": "Avec 'tu', le verbe être s'écrit 'es'.",
             },
             {
-                "prompt": "11. La classe __ silencieuse.",
+                "prompt": "La classe __ silencieuse.",
                 "answer": 2,
                 "explanation": "Sujet singulier (la classe) + être : 'est'.",
             },
             {
-                "prompt": "12. J'écris __ je relis ma phrase.",
+                "prompt": "J'écris __ je relis ma phrase.",
                 "answer": 3,
                 "explanation": "On peut comprendre 'et puis' : il faut écrire 'et'.",
             },
             {
-                "prompt": "13. J'__ oublié mon écharpe.",
+                "prompt": "J'__ oublié mon écharpe.",
                 "answer": 0,
                 "explanation": "Avec le sujet 'j'', le verbe avoir donne 'ai'.",
             },
             {
-                "prompt": "14. Tu __ content de ta note.",
+                "prompt": "Tu __ content de ta note.",
                 "answer": 1,
                 "explanation": "Sujet 'tu' + verbe être : 'es'.",
             },
             {
-                "prompt": "15. Le chat saute __ attrape la balle.",
+                "prompt": "Le chat saute __ attrape la balle.",
                 "answer": 3,
                 "explanation": "On relie deux actions : c'est la conjonction 'et'.",
             },
@@ -125,77 +126,77 @@ EXERCISES = [
         "choices": ["son", "sont"],
         "questions": [
             {
-                "prompt": "1. Léo range __ cahier dans son cartable.",
+                "prompt": "Léo range __ cahier dans son cartable.",
                 "answer": 0,
                 "explanation": "'Le sien' : c'est le déterminant possessif 'son'.",
             },
             {
-                "prompt": "2. Les enfants __ dans la cour.",
+                "prompt": "Les enfants __ dans la cour.",
                 "answer": 1,
                 "explanation": "Sujet pluriel + verbe être : on écrit 'sont'.",
             },
             {
-                "prompt": "3. Mila a perdu __ bonnet rouge.",
+                "prompt": "Mila a perdu __ bonnet rouge.",
                 "answer": 0,
                 "explanation": "On parle du bonnet qui est le sien : 'son'.",
             },
             {
-                "prompt": "4. Ils __ arrivés tôt à l'école.",
+                "prompt": "Ils __ arrivés tôt à l'école.",
                 "answer": 1,
                 "explanation": "Sujet pluriel 'ils' + être : 'sont'.",
             },
             {
-                "prompt": "5. Papa cherche __ téléphone.",
+                "prompt": "Papa cherche __ téléphone.",
                 "answer": 0,
                 "explanation": "C'est le téléphone qui lui appartient : 'son'.",
             },
             {
-                "prompt": "6. Les pommes __ dans le panier.",
+                "prompt": "Les pommes __ dans le panier.",
                 "answer": 1,
                 "explanation": "Sujet pluriel (les pommes) + être : 'sont'.",
             },
             {
-                "prompt": "7. Zoé prête __ livre à Emma.",
+                "prompt": "Zoé prête __ livre à Emma.",
                 "answer": 0,
                 "explanation": "'Le sien' : on écrit 'son'.",
             },
             {
-                "prompt": "8. Elles __ prêtes pour le spectacle.",
+                "prompt": "Elles __ prêtes pour le spectacle.",
                 "answer": 1,
                 "explanation": "Sujet pluriel 'elles' + être : 'sont'.",
             },
             {
-                "prompt": "9. Hugo ferme __ manteau.",
+                "prompt": "Hugo ferme __ manteau.",
                 "answer": 0,
                 "explanation": "Manteau appartenant à Hugo : 'son'.",
             },
             {
-                "prompt": "10. Les cahiers __ bien alignés.",
+                "prompt": "Les cahiers __ bien alignés.",
                 "answer": 1,
                 "explanation": "On peut remplacer par 'étaient' : on écrit 'sont'.",
             },
             {
-                "prompt": "11. Ma sœur nourrit __ lapin.",
+                "prompt": "Ma sœur nourrit __ lapin.",
                 "answer": 0,
                 "explanation": "Il s'agit de son lapin : déterminant possessif 'son'.",
             },
             {
-                "prompt": "12. Les élèves __ calmes en classe.",
+                "prompt": "Les élèves __ calmes en classe.",
                 "answer": 1,
                 "explanation": "Sujet pluriel + verbe être : 'sont'.",
             },
             {
-                "prompt": "13. Karim a oublié __ ardoise.",
+                "prompt": "Karim a oublié __ ardoise.",
                 "answer": 0,
                 "explanation": "Ardoise qui lui appartient : 'son'.",
             },
             {
-                "prompt": "14. Mes cousins __ en vacances.",
+                "prompt": "Mes cousins __ en vacances.",
                 "answer": 1,
                 "explanation": "Sujet pluriel 'mes cousins' + être : 'sont'.",
             },
             {
-                "prompt": "15. Lina montre __ dessin à la maîtresse.",
+                "prompt": "Lina montre __ dessin à la maîtresse.",
                 "answer": 0,
                 "explanation": "C'est le dessin qui est le sien : 'son'.",
             },
@@ -209,18 +210,18 @@ def _run_exercise(exercise: dict[str, object]) -> tuple[int, int] | None:
     questions = exercise["questions"]
     choices = exercise["choices"]
 
-    for index, question in enumerate(questions, start=1):
+    for index, question in enumerate(shuffled(questions), start=1):
         print(f"\nQuestion {index}")
         print(question["prompt"])
-        student, option_letters, quit_requested = ask_choice_with_navigation(choices)
+        options, correct_index = shuffled_choices(choices, question["answer"])
+        student, option_letters, quit_requested = ask_choice_with_navigation(options)
 
         if quit_requested:
             print("\nRetour au menu demandé. Fin de l'exercice.\n")
             return None
 
-        correct_index = question["answer"]
         correct_letter = option_letters[correct_index]
-        correct_text = choices[correct_index]
+        correct_text = options[correct_index]
 
         if student == correct_index:
             print("✅ Bravo !")

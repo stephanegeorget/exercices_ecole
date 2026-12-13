@@ -5,6 +5,7 @@ from __future__ import annotations
 DISPLAY_NAME = "Français : Présent de l'impératif"
 
 from .logger import log_result
+from .randomization import shuffled, shuffled_choices
 from .utils import ask_choice_with_navigation, show_lesson
 
 LESSON = """
@@ -46,32 +47,32 @@ EXERCISES = [
         ),
         "questions": [
             {
-                "prompt": "1. « Mon cœur, mon cœur ne \"t'emballe\" pas. » (tu/vous)",
+                "prompt": "« Mon cœur, mon cœur ne \"t'emballe\" pas. » (tu/vous)",
                 "answers": ["tu"],
                 "explanation": "« Ne t'emballe pas » est à la 2ᵉ personne du singulier.",
             },
             {
-                "prompt": "2. « \"Fais\" comme si tu ne savais pas. » (tu/vous)",
+                "prompt": "« \"Fais\" comme si tu ne savais pas. » (tu/vous)",
                 "answers": ["tu"],
                 "explanation": "« Fais » est conjugué à tu.",
             },
             {
-                "prompt": "3. « Mon cœur \"arrête\" de répéter... » (tu/vous)",
+                "prompt": "« Mon cœur \"arrête\" de répéter... » (tu/vous)",
                 "answers": ["tu"],
                 "explanation": "« Arrête » est à la 2ᵉ personne du singulier.",
             },
             {
-                "prompt": "4. « \"Souviens\"-toi qu'elle t'a déchiré. » (tu/vous)",
+                "prompt": "« \"Souviens\"-toi qu'elle t'a déchiré. » (tu/vous)",
                 "answers": ["tu"],
                 "explanation": "« Souviens-toi » est conjugué avec tu.",
             },
             {
-                "prompt": "5. « Mes amis ne me \"laissez\" pas. » (tu/vous)",
+                "prompt": "« Mes amis ne me \"laissez\" pas. » (tu/vous)",
                 "answers": ["vous"],
                 "explanation": "« Laissez » est à la 2ᵉ personne du pluriel.",
             },
             {
-                "prompt": "6. « \"Dites\"-moi, dites-moi qu'il ne faut pas... » (tu/vous)",
+                "prompt": "« \"Dites\"-moi, dites-moi qu'il ne faut pas... » (tu/vous)",
                 "answers": ["vous"],
                 "explanation": "« Dites » est conjugué à vous.",
             },
@@ -84,37 +85,37 @@ EXERCISES = [
         ),
         "questions": [
             {
-                "prompt": "1. « Voyons, comment faire un carrosse ? » (tu/nous/vous)",
+                "prompt": "« Voyons, comment faire un carrosse ? » (tu/nous/vous)",
                 "answers": ["nous"],
                 "explanation": "« Voyons » est à la 1ʳᵉ personne du pluriel.",
             },
             {
-                "prompt": "2. « Cendrillon, cours au jardin, et apporte-moi... » (tu/nous/vous)",
+                "prompt": "« Cendrillon, cours au jardin, et apporte-moi... » (tu/nous/vous)",
                 "answers": ["tu"],
                 "explanation": "« Cours » et « apporte » sont conjugués avec tu.",
             },
             {
-                "prompt": "3. « Sois changé en carrosse doré. » (tu/nous/vous)",
+                "prompt": "« Sois changé en carrosse doré. » (tu/nous/vous)",
                 "answers": ["tu"],
                 "explanation": "« Sois » est à la 2ᵉ personne du singulier.",
             },
             {
-                "prompt": "4. « Métamorphosons-le ! » (tu/nous/vous)",
+                "prompt": "« Métamorphosons-le ! » (tu/nous/vous)",
                 "answers": ["nous"],
                 "explanation": "« Métamorphosons » est à la 1ʳᵉ personne du pluriel.",
             },
             {
-                "prompt": "5. « Vas-y et ne traîne pas ! » (tu/nous/vous)",
+                "prompt": "« Vas-y et ne traîne pas ! » (tu/nous/vous)",
                 "answers": ["tu"],
                 "explanation": "« Vas-y » et « ne traîne pas » sont à tu.",
             },
             {
-                "prompt": "6. « Deviens cocher ! » (tu/nous/vous)",
+                "prompt": "« Deviens cocher ! » (tu/nous/vous)",
                 "answers": ["tu"],
                 "explanation": "« Deviens » est conjugué à tu.",
             },
             {
-                "prompt": "7. « Cendrillon, trouve six lézards..., amène-les-moi. » (tu/nous/vous)",
+                "prompt": "« Cendrillon, trouve six lézards..., amène-les-moi. » (tu/nous/vous)",
                 "answers": ["tu"],
                 "explanation": "« Trouve » et « amène-les » sont à tu.",
             },
@@ -126,38 +127,38 @@ EXERCISES = [
         "questions": [
             {
                 "prompt": (
-                    "1. « Tu deviendras un jour papillon..., sois donc fier de toi ! »"
+                    "« Tu deviendras un jour papillon..., sois donc fier de toi ! »"
                 ),
                 "answers": ["sois"],
                 "explanation": "Le verbe à l'impératif est « sois ».",
             },
             {
                 "prompt": (
-                    "2. « Dracula..., Mords et nourris-toi du sang de tes victimes ! »"
+                    "« Dracula..., Mords et nourris-toi du sang de tes victimes ! »"
                 ),
                 "answers": ["mords et nourris-toi", "mords, nourris-toi", "mords nourris-toi"],
                 "explanation": "On trouve « mords » et « nourris-toi ».",
             },
             {
-                "prompt": "3. « Rends cette casquette..., et mets-toi en rang ! »",
+                "prompt": "« Rends cette casquette..., et mets-toi en rang ! »",
                 "answers": ["rends et mets-toi", "rends, mets-toi", "rends mets-toi"],
                 "explanation": "Les verbes à l'impératif : « rends » et « mets-toi ».",
             },
             {
-                "prompt": "4. « Battons en retraite ! »",
+                "prompt": "« Battons en retraite ! »",
                 "answers": ["battons"],
                 "explanation": "Le verbe à l'impératif est « battons ».",
             },
             {
                 "prompt": (
-                    "5. « Tu es espionné..., N'aie pas peur : une haie sépare... »"
+                    "« Tu es espionné..., N'aie pas peur : une haie sépare... »"
                 ),
                 "answers": ["n'aie pas peur", "n'aie pas peur:"],
                 "explanation": "Le verbe à l'impératif est « n'aie pas peur ».",
             },
             {
                 "prompt": (
-                    "6. « Allons, fais un effort : cultive-toi et lis ! »"
+                    "« Allons, fais un effort : cultive-toi et lis ! »"
                 ),
                 "answers": [
                     "allons, fais, cultive-toi et lis",
@@ -168,7 +169,7 @@ EXERCISES = [
             },
             {
                 "prompt": (
-                    "7. « Tu as arraché..., palefrenier ! Crains la colère de son maître ! »"
+                    "« Tu as arraché..., palefrenier ! Crains la colère de son maître ! »"
                 ),
                 "answers": ["crains"],
                 "explanation": "Le verbe à l'impératif est « crains ».",
@@ -181,44 +182,44 @@ EXERCISES = [
         "choices": ["ordre", "conseil", "interdiction"],
         "questions": [
             {
-                "prompt": "1. Éteins la lumière ; je voudrais dormir.",
+                "prompt": "Éteins la lumière ; je voudrais dormir.",
                 "answer": 0,
                 "explanation": "On donne un ordre.",
             },
             {
-                "prompt": "2. Faites attention ; une sorcière habite dans cette forêt.",
+                "prompt": "Faites attention ; une sorcière habite dans cette forêt.",
                 "answer": 1,
                 "explanation": "C'est un conseil (mise en garde).",
             },
             {
-                "prompt": "3. N'envoie pas cette lettre : je ne l'ai pas encore signée.",
+                "prompt": "N'envoie pas cette lettre : je ne l'ai pas encore signée.",
                 "answer": 2,
                 "explanation": "Forme négative : interdiction.",
             },
             {
-                "prompt": "4. Emmène Médor chez le vétérinaire.",
+                "prompt": "Emmène Médor chez le vétérinaire.",
                 "answer": 0,
                 "explanation": "On donne un ordre.",
             },
             {
                 "prompt": (
-                    "5. Ne traverse la rue que lorsque le petit bonhomme est vert."
+                    "Ne traverse la rue que lorsque le petit bonhomme est vert."
                 ),
                 "answer": 2,
                 "explanation": "C'est une règle formulée comme une interdiction.",
             },
             {
-                "prompt": "6. Viens t'asseoir à côté de moi.",
+                "prompt": "Viens t'asseoir à côté de moi.",
                 "answer": 1,
                 "explanation": "C'est un conseil/une invitation.",
             },
             {
-                "prompt": "7. Taisez-vous !",
+                "prompt": "Taisez-vous !",
                 "answer": 0,
                 "explanation": "On donne un ordre direct.",
             },
             {
-                "prompt": "8. Jouons ensemble.",
+                "prompt": "Jouons ensemble.",
                 "answer": 1,
                 "explanation": "C'est une proposition (conseil).",
             },
@@ -236,16 +237,16 @@ def _run_quiz(
 ) -> None:
     score = 0
     total = len(questions)
-    for index, question in enumerate(questions, start=1):
+    for index, question in enumerate(shuffled(questions), start=1):
         print(f"\nQuestion {index}")
         print(question["prompt"])
         if choices:
-            student, option_letters, quit_requested = ask_choice_with_navigation(choices)
+            options, correct_index = shuffled_choices(choices, question["answer"])
+            student, option_letters, quit_requested = ask_choice_with_navigation(options)
             if quit_requested:
                 print("\nRetour au menu demandé. Fin de l'exercice.\n")
                 return
-            correct_index = question["answer"]
-            correct_text = choices[correct_index]
+            correct_text = options[correct_index]
             correct_letter = option_letters[correct_index]
             if student == correct_index:
                 print("✅ Bravo !")

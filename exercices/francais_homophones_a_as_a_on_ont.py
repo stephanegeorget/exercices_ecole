@@ -5,6 +5,7 @@ from __future__ import annotations
 DISPLAY_NAME = "Français : a/as/à et on/ont"
 
 from .logger import log_result
+from .randomization import shuffled, shuffled_choices
 from .utils import ask_choice_with_navigation, show_lesson
 
 LESSON = """
@@ -41,32 +42,32 @@ EXERCISES = [
         "choices": ["a", "as", "à"],
         "questions": [
             {
-                "prompt": "1. Tu __ une nouvelle trousse.",
+                "prompt": "Tu __ une nouvelle trousse.",
                 "answer": 1,
                 "explanation": "Avec le sujet 'tu' et le verbe avoir, on écrit 'as'.",
             },
             {
-                "prompt": "2. Léa __ un chat noir.",
+                "prompt": "Léa __ un chat noir.",
                 "answer": 0,
                 "explanation": "Sujet singulier (Léa) + verbe avoir : on écrit 'a'.",
             },
             {
-                "prompt": "3. Demain, nous irons __ la piscine.",
+                "prompt": "Demain, nous irons __ la piscine.",
                 "answer": 2,
                 "explanation": "Ici, ce n'est pas le verbe avoir : c'est la préposition 'à'.",
             },
             {
-                "prompt": "4. On __ bien travaillé aujourd'hui.",
+                "prompt": "On __ bien travaillé aujourd'hui.",
                 "answer": 0,
                 "explanation": "Sujet 'on' + verbe avoir : on écrit 'a'.",
             },
             {
-                "prompt": "5. Tu penses __ ton exposé ?",
+                "prompt": "Tu penses __ ton exposé ?",
                 "answer": 2,
                 "explanation": "On ne peut pas remplacer par 'avait' : il faut la préposition 'à'.",
             },
             {
-                "prompt": "6. Tu __ fini tes devoirs ?",
+                "prompt": "Tu __ fini tes devoirs ?",
                 "answer": 1,
                 "explanation": "Sujet 'tu' + verbe avoir : on écrit 'as'.",
             },
@@ -78,32 +79,32 @@ EXERCISES = [
         "choices": ["on", "ont"],
         "questions": [
             {
-                "prompt": "1. Ce matin, __ est partis tôt.",
+                "prompt": "Ce matin, __ est partis tôt.",
                 "answer": 0,
                 "explanation": "On peut remplacer par 'il' : c'est le pronom sujet 'on'.",
             },
             {
-                "prompt": "2. Les élèves __ rangé leurs cahiers.",
+                "prompt": "Les élèves __ rangé leurs cahiers.",
                 "answer": 1,
                 "explanation": "Cela exprime 'avoir' avec un sujet pluriel : on écrit 'ont'.",
             },
             {
-                "prompt": "3. __ frappe à la porte.",
+                "prompt": "__ frappe à la porte.",
                 "answer": 0,
                 "explanation": "On peut dire 'il frappe à la porte' : on écrit 'on'.",
             },
             {
-                "prompt": "4. Elles __ appris leur poésie.",
+                "prompt": "Elles __ appris leur poésie.",
                 "answer": 1,
                 "explanation": "Sujet pluriel + verbe avoir : on écrit 'ont'.",
             },
             {
-                "prompt": "5. À midi, __ mange à la cantine.",
+                "prompt": "À midi, __ mange à la cantine.",
                 "answer": 0,
                 "explanation": "Ici c'est le pronom sujet indéfini 'on'.",
             },
             {
-                "prompt": "6. Mes cousins __ pris le train.",
+                "prompt": "Mes cousins __ pris le train.",
                 "answer": 1,
                 "explanation": "Sujet pluriel + verbe avoir au présent : 'ont'.",
             },
@@ -117,18 +118,18 @@ def _run_exercise(exercise: dict[str, object]) -> tuple[int, int] | None:
     questions = exercise["questions"]
     choices = exercise["choices"]
 
-    for index, question in enumerate(questions, start=1):
+    for index, question in enumerate(shuffled(questions), start=1):
         print(f"\nQuestion {index}")
         print(question["prompt"])
-        student, option_letters, quit_requested = ask_choice_with_navigation(choices)
+        options, correct_index = shuffled_choices(choices, question["answer"])
+        student, option_letters, quit_requested = ask_choice_with_navigation(options)
 
         if quit_requested:
             print("\nRetour au menu demandé. Fin de l'exercice.\n")
             return None
 
-        correct_index = question["answer"]
         correct_letter = option_letters[correct_index]
-        correct_text = choices[correct_index]
+        correct_text = options[correct_index]
 
         if student == correct_index:
             print("✅ Bravo !")

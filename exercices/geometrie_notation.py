@@ -5,7 +5,7 @@ DISPLAY_NAME = "Géométrie : Notations des segments et droites"
 
 from .utils import show_lesson
 from .logger import log_result
-import random
+from .randomization import shuffled, shuffled_question
 
 GREEN = "\033[92m"
 RED = "\033[91m"
@@ -99,15 +99,10 @@ Exemple d'intersection :
         },
     ]
 
-    # Shuffle answer order for each question
-    for q in questions:
-        correct_choice = q["choices"][q["answer"]]
-        random.shuffle(q["choices"])
-        q["answer"] = q["choices"].index(correct_choice)
-
     print("Quiz : quelle est la bonne notation ?")
     score = 0
-    for i, q in enumerate(questions, start=1):
+    for i, q in enumerate(shuffled(questions), start=1):
+        q = shuffled_question(q)
         print(f"\nQuestion {i} :")
         print(q["figure"])
         for j, choice in enumerate(q["choices"], start=1):

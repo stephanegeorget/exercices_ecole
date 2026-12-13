@@ -3,6 +3,7 @@
 import textwrap
 
 from .logger import log_result
+from .randomization import shuffled, shuffled_question
 from .utils import ask_choice_with_navigation, format_fraction, show_lesson
 
 DISPLAY_NAME = "Maths : Comparaison et encadrement des décimaux"
@@ -176,7 +177,8 @@ Prêt ? Entraîne-toi maintenant sur la comparaison et l'encadrement !
         " Tape 'q' à tout moment pour retourner au menu précédent."
     )
     score = 0
-    for i, q in enumerate(questions, start=1):
+    for i, q in enumerate(shuffled(questions), start=1):
+        q = shuffled_question(q)
         question_label = f"Question {i}: "
         question_lines = q["question"].splitlines()
         if question_lines:
