@@ -7,6 +7,14 @@
 - Use French for everything students see, including menus, prompts, lessons, questions, hints, corrections, scores, and error messages. Preserve the target language when it is part of the lesson, such as English vocabulary in an English quiz.
 - In tests, keep expected student-facing strings exactly as displayed. Write test names and explanations in English.
 
+## Exercise architecture
+
+- Before adding or revising a quiz, read a comparable exercise and the shared helpers in `exercices/utils.py` and `exercices/logger.py`. See `ocean_currents.py` for retries and `anglais_school_uniform.py` for shuffled choices.
+- Display lesson text with `show_lesson` or `scroll_text`. Use `ask_choice_with_navigation` for multiple-choice questions, including true/false, so students can move the highlight with the arrows, confirm with Enter, or quit with Q. Handle invalid input without counting it as an answer.
+- Shuffle independent questions each round and answer options per question, including retries. Keep each answer tied to its meaning after shuffling. Preserve order when it is essential to the task.
+- Save every completed scored quiz with `log_result(module_name, correct / total * 100)`. Use the stable module name without `.py`. Log once before optional error review. Leave incomplete attempts and practice corrections out of the score history.
+- Test navigation, shuffled scoring, early exit, and retries. Redirect `logger.LOG_FILE` to a temporary file and verify saved percentages with `get_scores`. Keep student logs out of commits.
+
 ## Running the program
 
 ```bash
@@ -35,10 +43,6 @@ exercices/
   utils.py, logger.py  — generic helpers
   anglais_*.py, francais_*.py, geometrie_*.py, ... — lesson + quiz modules
 ```
-
-### Typical exercise structure
-
-Most modules: present a lesson, then a quiz loop. Simple `input()` / `print()` — no curses except `musique_notes_portee.py`.
 
 ---
 
