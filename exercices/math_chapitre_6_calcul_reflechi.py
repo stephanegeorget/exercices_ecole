@@ -54,6 +54,7 @@ Tape 'q' à tout moment pour revenir au menu du chapitre.
                 score += 1
     except KeyboardInterrupt:
         print("\nRetour au menu du chapitre demandé.")
+        return
 
     percentage = (score / total) * 100 if total else 0
     print(f"\n{BOLD}Résultat :{RESET} {score}/{total} ({percentage:.1f}%).")

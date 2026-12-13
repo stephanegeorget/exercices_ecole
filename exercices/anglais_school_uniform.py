@@ -105,6 +105,9 @@ def _copy_word(item: dict[str, str]) -> bool:
     print(f"Modèle à compléter : {CYAN}{mask}{RESET}")
     typed = input("Ta réponse : ").strip().lower()
 
+    if typed == "q":
+        raise KeyboardInterrupt
+
     ok = typed == item["en"].lower()
     if ok:
         print(f"{GREEN}Parfait, orthographe correcte !{RESET}")
@@ -147,6 +150,7 @@ def main() -> None:
                 score += 1
     except KeyboardInterrupt:
         print("\nRetour au menu demandé.")
+        return
 
     percentage = score / total * 100
     print(f"\n{BOLD}Résultat final :{RESET} {score}/{total} ({percentage:.1f}%).")

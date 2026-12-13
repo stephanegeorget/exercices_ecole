@@ -1,5 +1,6 @@
 """Short observation exercise using the shared picture viewer."""
 
+from .logger import log_result
 from .picture_viewer import PictureViewer
 
 DISPLAY_NAME = "Mémoire visuelle – Les formes cachées"
@@ -43,3 +44,4 @@ def main():
         else:
             print(f"C’était {options[int(answer) - 1]} {position}.")
     print(f"Ton score : {score}/{len(ROUNDS)}")
+    log_result("visual_memory", score / len(ROUNDS) * 100)

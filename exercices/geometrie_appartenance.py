@@ -158,7 +158,6 @@ F •─────────•─────────• B
             choice = choose_symbol()
         except KeyboardInterrupt:
             print("\nQuiz interrompu.")
-            log_result("geometrie_appartenance", None)
             return
         if choice == question.answer:
             print(f"{GREEN}Bravo ! ✅{RESET}")

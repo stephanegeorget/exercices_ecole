@@ -205,7 +205,7 @@ def main() -> None:
         message = "Courage, relis la leçon et recommence pour progresser."
     print(f"\n{BOLD}{message}{RESET}")
 
-    log_result("anglais_alphabet_presentation", final_percentage)
+    log_result("anglais_alphabet_couleurs", final_percentage)
 
 
 if __name__ == "__main__":

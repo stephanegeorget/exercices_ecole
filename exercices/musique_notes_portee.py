@@ -275,11 +275,12 @@ def _run_curses(stdscr: curses.window) -> dict[str, object]:
         stdscr.addstr(4, 0, "Appuie sur une touche pour revenir au menu.")
         stdscr.refresh()
         stdscr.getch()
-        return {"correct": 0, "total": TOTAL_NOTES, "completed": False}
+        return {"correct": 0, "solved": 0, "total": TOTAL_NOTES, "completed": False}
 
     solved_names: set[str] = set()
     solved_order: list[str] = []
     selection = _first_available(solved_names)
+    missed_notes = set()
     note_index = 0
     feedback = "Utilise les flèches pour choisir un nom, puis Entrée pour valider."
     aborted = False
@@ -313,6 +314,7 @@ def _run_curses(stdscr: curses.window) -> dict[str, object]:
                 note_index += 1
                 selection = _first_available(solved_names)
             else:
+                missed_notes.add(note_index)
                 feedback = f"Non, ce n'est pas '{choice}'. Essaie encore !"
         else:
             feedback = "Utilise les flèches pour te déplacer et Entrée pour valider."
@@ -337,7 +339,8 @@ def _run_curses(stdscr: curses.window) -> dict[str, object]:
             break
 
     return {
-        "correct": len(solved_names),
+        "correct": sum(i not in missed_notes for i in range(note_index)),
+        "solved": len(solved_names),
         "total": TOTAL_NOTES,
         "completed": not aborted and note_index >= TOTAL_NOTES,
     }
@@ -350,19 +353,17 @@ def main() -> None:
         result = curses.wrapper(_run_curses)
     except curses.error:
         print("Le terminal ne supporte pas l'affichage interactif de cet exercice.")
-        log_result("musique_notes_portee", None)
+        return
+
+    if not result["completed"]:
+        print(f"Tu as relié {result['solved']} note(s). Reviens quand tu veux !")
         return
 
     correct = int(result["correct"])
     total = int(result["total"])
-    completed = bool(result["completed"])
     score = (correct / total * 100) if total else 0.0
 
-    if completed:
-        print(f"Bravo ! Tu as relié {correct} note(s) sur {total}.")
-    else:
-        print(f"Tu as relié {correct} note(s) sur {total}. Reviens quand tu veux !")
-
+    print(f"Bravo ! Tu as reconnu {correct} note(s) sur {total} du premier coup.")
     log_result("musique_notes_portee", score)
 
 
