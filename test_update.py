@@ -17,6 +17,7 @@ class UpdateTest(unittest.TestCase):
         stack = ExitStack()
         self.addCleanup(stack.close)
         stack.enter_context(patch("sys.stdout", self.output))
+        stack.enter_context(patch.object(sys, "platform", "linux"))
         self.run = stack.enter_context(patch.object(menu.subprocess, "run"))
         self.restart = stack.enter_context(patch.object(menu.os, "execv"))
 
@@ -38,6 +39,39 @@ class UpdateTest(unittest.TestCase):
         self.restart.assert_called_once_with(
             sys.executable, [sys.executable, "-m", "exercices", "--demo"]
         )
+
+    def test_windows_waits_for_interactive_menu_then_exits(self):
+        self.run.return_value = subprocess.CompletedProcess([], 0)
+        with (
+            patch.object(sys, "platform", "win32"),
+            patch.object(sys, "argv", [menu.__file__, "--demo"]),
+            patch(
+                "builtins.input", side_effect=[str(len(menu.CATEGORIES) + 1)]
+            ) as read,
+        ):
+            with self.assertRaises(SystemExit) as exit_status:
+                menu.main()
+        self.assertEqual(exit_status.exception.code, 0)
+        read.assert_called_once()
+        self.restart.assert_not_called()
+        self.run.assert_called_with(
+            [sys.executable, "-m", "exercices", "--demo"],
+            cwd=Path(menu.__file__).resolve().parent.parent,
+            check=True,
+        )
+
+    def test_windows_launch_failure_returns_to_existing_menu(self):
+        self.run.side_effect = [None, None, None, OSError()]
+        with (
+            patch.object(sys, "platform", "win32"),
+            patch(
+                "builtins.input", side_effect=[str(len(menu.CATEGORIES) + 1), "0"]
+            ) as read,
+        ):
+            menu.main()
+        self.assertEqual(read.call_count, 2)
+        self.assertIn("redémarrer", self.output.getvalue())
+        self.restart.assert_not_called()
 
     def test_git_inherits_terminal_and_authentication_settings(self):
         menu.update_and_restart()

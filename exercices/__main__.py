@@ -192,7 +192,13 @@ def update_and_restart() -> None:
 
         error = "Impossible de redémarrer. Relancez le programme avec « python -m exercices »."
         print("Mise à jour terminée. Redémarrage…", flush=True)
-        os.execv(sys.executable, [sys.executable, "-m", "exercices", *sys.argv[1:]])
+        command = [sys.executable, "-m", "exercices", *sys.argv[1:]]
+        if sys.platform == "win32":
+            # cmd.exe waits for the original process. Keep it alive while the
+            # updated menu uses the console, then exit without reopening this menu.
+            subprocess.run(command, cwd=repo_dir, check=True)
+            raise SystemExit(0)
+        os.execv(sys.executable, command)
     except (OSError, subprocess.CalledProcessError):
         print(error)
     except KeyboardInterrupt:
