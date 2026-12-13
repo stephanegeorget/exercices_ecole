@@ -1,162 +1,148 @@
-"""Leçon et quiz colorés pour découvrir les bases de la musique."""
+"""Introduction to pitch, note values and rests."""
 
-# Nom lisible de l'exercice pour le menu principal
+import random
+
+from .logger import log_result
+from .utils import BOLD, CYAN, RESET, ask_choice_with_navigation, show_lesson
+
 DISPLAY_NAME = "Musique : C'est quoi la musique ?"
 
-from .utils import show_lesson
-from .logger import log_result
+LESSON = f"""{BOLD}C'EST QUOI LA MUSIQUE ?{RESET}
 
-MAGENTA = "\033[95m"
-CYAN = "\033[96m"
-YELLOW = "\033[93m"
-BLUE = "\033[94m"
-GREEN = "\033[92m"
-RED = "\033[91m"
-BOLD = "\033[1m"
-RESET = "\033[0m"
+{CYAN}{BOLD}1. La hauteur : du grave à l’aigu{RESET}
+
+Une portée a 5 lignes et 4 espaces appelés interlignes.
+On compte les lignes de bas en haut. En clé de sol, la deuxième ligne
+porte le sol. Suis les notes de gauche à droite pour monter la gamme.
+
+    5 ───────────────────────────────────────────────
+
+    4 ───────────────────────────────────────────────
+                                                 Do
+    3 ─────────────────────────────────────Si────────
+                                     La
+    2 ─────────────────────────Sol───────────────────
+                         Fa
+    1 ─────────────Mi────────────────────────────────
+             Ré
+     ──Do──
+
+Le do grave se pose sur une petite ligne supplémentaire sous la portée.
+Le do aigu se trouve dans le troisième interligne.
+
+{CYAN}{BOLD}2. Le rythme : combien de temps dure le son ?{RESET}
+
+Ici, la noire vaut un temps. La tige d’une note s’appelle la hampe.
+Chaque figure de note a un silence de même durée.
+
+    Figure    Aspect                         Durée       Silence
+    ───────────────────────────────────────────────────────────────
+    Ronde     Tête vide, sans hampe          4 temps     Pause
+    Blanche   Tête vide avec hampe           2 temps     Demi-pause
+    Noire     Tête pleine avec hampe         1 temps     Soupir
+    Croche    Tête pleine, hampe et crochet  1/2 temps   Demi-soupir
+
+Quand plusieurs croches sont reliées, une barre remplace leurs crochets.
+
+{BOLD}À toi de jouer !{RESET}
+Compte « un, deux, trois, quatre » à vitesse régulière.
+Chante « la » sur les deux premiers temps (une blanche), garde le silence
+au troisième (un soupir), puis chante deux « la » égaux au quatrième
+(deux croches). Le tout dure quatre temps.
+"""
+
+# Store the correct text independently of its position on screen.
+QUESTIONS = (
+    (
+        "Combien de lignes a une portée ?",
+        "5 lignes",
+        ("4 lignes", "6 lignes"),
+        "On les numérote de 1 à 5 en partant du bas.",
+    ),
+    (
+        "Combien d’interlignes y a-t-il dans une portée ?",
+        "4 interlignes",
+        ("3 interlignes", "5 interlignes"),
+        "Les cinq lignes délimitent quatre espaces.",
+    ),
+    (
+        "En clé de sol, quelle ligne porte le sol ?",
+        "La deuxième",
+        ("La première", "La cinquième"),
+        "Compte deux lignes en partant du bas.",
+    ),
+    (
+        "Quelle gamme monte du grave à l’aigu ?",
+        "Do Ré Mi Fa Sol La Si Do",
+        ("Do Mi Ré Fa Sol Si La Do", "Do Si La Sol Fa Mi Ré Do"),
+        "En montant, on passe du ré au mi, puis du mi au fa.",
+    ),
+    (
+        "Quelle figure dure quatre temps ?",
+        "La ronde",
+        ("La blanche", "La noire"),
+        "Une ronde dure autant que deux blanches ou quatre noires.",
+    ),
+    (
+        "Quel silence dure autant qu’une noire ?",
+        "Le soupir",
+        ("La pause", "La demi-pause"),
+        "Le soupir marque un temps de silence.",
+    ),
+    (
+        "Combien de temps dure une croche ?",
+        "Un demi-temps",
+        ("Un temps", "Deux temps"),
+        "Deux croches de même durée occupent ensemble un temps.",
+    ),
+    (
+        "Une note a une tête vide et une hampe. Quelle est cette figure ?",
+        "La blanche",
+        ("La ronde", "La noire"),
+        "La ronde a aussi une tête vide, mais elle n’a pas de hampe.",
+    ),
+    (
+        "Comment reconnaît-on une croche isolée par rapport à une noire ?",
+        "Elle a un crochet",
+        ("Elle a une tête vide", "Elle n’a pas de hampe"),
+        "Les deux ont une tête pleine et une hampe. La croche isolée a aussi un crochet.",
+    ),
+    (
+        "Une blanche et un soupir occupent trois temps. Que peut-on jouer\n"
+        "pour compléter une mesure de quatre temps ?",
+        "Deux croches",
+        ("Une croche", "Deux noires"),
+        "Il reste un temps, soit deux demi-temps.",
+    ),
+)
 
 
 def main() -> None:
-    """Présente la leçon puis lance un quiz inspiré du support papier."""
-
-    lesson = rf"""
-{BOLD}{MAGENTA}🎵 C'EST QUOI LA MUSIQUE ?{RESET}
-
-{BOLD}{CYAN}La portée 🎼{RESET}
-Une portée est un ensemble de {BOLD}5 lignes{RESET} et de {BOLD}4 interlignes{RESET}.
-Les notes se placent {BOLD}sur{RESET} les lignes et {BOLD}entre{RESET} les lignes.
-{YELLOW}
-        ┌──────────────────────────────┐
-        │ 5 ────────────────────────── │ ← ligne 5
-        │ 4 ────────────────────────── │
-        │ 3 ────────────────────────── │
-        │ 2 ────────────────────────── │ ← ligne 2
-        │ 1 ────────────────────────── │
-        │    ≈≈≈≈  Interlignes  ≈≈≈≈   │
-        └──────────────────────────────┘
-{RESET}
-
-{BOLD}{BLUE}La clé de sol 🎯{RESET}
-Pour lire les notes, on place une {BOLD}clé de sol{RESET} au début de la portée.
-Elle s'enroule autour de la {BOLD}2ᵉ ligne{RESET}, celle qui porte la note {BOLD}sol{RESET}.
-{GREEN}
-           ___
-          |   \
-          |    )
-          |   /
-          \  /
-           |/
-           /
-          /|
-         / ___  
-        / (|  \
-       (  \🎯 | 
-        \._|._/
-           |        
-           |
-        .  |
-         \/
-{RESET}
-
-{BOLD}{YELLOW}Les notes 🎶{RESET}
-Dans l'ordre montant, on rencontre :
-{BOLD}DO, RÉ, MI, FA, SOL, LA, SI{RESET}.
-Chaque ligne ou espace correspond à l'une de ces notes.
-{YELLOW}
-        SI ────────●──────────────
-        LA ───────●───────────────
-        SOL ─────●───────────────
-        FA ────●───────────────
-        MI ──●───────────────
-        RÉ ─●───────────────
-        DO ●───────────────
-{RESET}
-
-{BOLD}{MAGENTA}Les rythmes et les silences 🥁🤫{RESET}
-Nous connaissons 4 rythmes. Chaque rythme a son silence jumeau.
-{CYAN}+--------------------+----------------------------+{RESET}
-{CYAN}| {BOLD}Rythme{RESET}{CYAN}               | {BOLD}Durée & Silence{RESET}{CYAN}           |{RESET}
-{CYAN}+--------------------+----------------------------+{RESET}
-{CYAN}|  ( )  {BOLD}Ronde{RESET}      | 4 temps → 😴 {BOLD}Pause{RESET}              |{RESET}
-{CYAN}| (  )  {BOLD}Blanche{RESET}    | 2 temps → 😌 {BOLD}Demi-pause{RESET}         |{RESET}
-{CYAN}| ♪    {BOLD}Noire{RESET}       | 1 temps → 🙂 {BOLD}Soupir{RESET}             |{RESET}
-{CYAN}| ♫    {BOLD}Croche{RESET}      | 1/2 temps → 🤫 {BOLD}Demi-soupir{RESET}     |{RESET}
-{CYAN}+--------------------+----------------------------+{RESET}
-
-👉 Souviens-toi : la musique combine {BOLD}hauteurs{RESET} (les notes) et {BOLD}rythmes{RESET}.
-"""
-
-    show_lesson(lesson)
-
-    questions = [
-        {
-            "question": "Combien de lignes a une portée ?",
-            "choices": ["5 lignes", "4 lignes", "6 lignes"],
-            "answer": 0,
-        },
-        {
-            "question": "Combien d'interlignes comporte une portée ?",
-            "choices": ["3 interlignes", "4 interlignes", "5 interlignes"],
-            "answer": 1,
-        },
-        {
-            "question": "Sur quelle ligne s'enroule la clé de sol ?",
-            "choices": ["Sur la 1re ligne", "Sur la 2e ligne", "Sur la 5e ligne"],
-            "answer": 1,
-        },
-        {
-            "question": "Quelle série représente l'ordre des notes du grave vers l'aigu ?",
-            "choices": [
-                "Do Ré Mi Fa Sol La Si",
-                "Do Mi Sol Si Ré Fa La",
-                "Si La Sol Fa Mi Ré Do",
-            ],
-            "answer": 0,
-        },
-        {
-            "question": "Quel rythme vaut 4 temps ?",
-            "choices": ["La ronde", "La noire", "La croche"],
-            "answer": 0,
-        },
-        {
-            "question": "Quel silence dure le même temps qu'une noire ?",
-            "choices": ["La pause", "La demi-pause", "Le soupir"],
-            "answer": 2,
-        },
-        {
-            "question": "Combien de temps dure une croche ?",
-            "choices": ["1 temps", "1/2 temps", "2 temps"],
-            "answer": 1,
-        },
-    ]
-
-    print("Quiz : réponds à chaque question en choisissant le numéro de la bonne réponse.")
+    show_lesson(LESSON)
+    print(f"\n{BOLD}Quiz de musique{RESET} — Dans ce quiz, la noire vaut un temps.")
     score = 0
-    for i, q in enumerate(questions, start=1):
-        print(f"\nQuestion {i} : {q['question']}")
-        for j, choice in enumerate(q["choices"], start=1):
-            print(f"  {j}. {choice}")
-        try:
-            student = int(input("Votre réponse : ")) - 1
-        except ValueError:
-            student = -1
-        correct = q["answer"]
-        correct_text = q["choices"][correct]
-        if student == correct:
-            print(f"{GREEN}Exact 🎉 !{RESET}")
+    total = len(QUESTIONS)
+    for i, (prompt, correct, alternatives, explanation) in enumerate(
+        random.sample(QUESTIONS, total), 1
+    ):
+        print(f"\n{BOLD}Question {i}/{total}{RESET}\n{prompt}")
+        choices = [correct, *alternatives]
+        random.shuffle(choices)
+        while True:
+            selected, _, quit_requested = ask_choice_with_navigation(choices)
+            if quit_requested:
+                return
+            if selected is not None and 0 <= selected < len(choices):
+                break
+            print("Choix invalide. Réessaie.")
+
+        if choices[selected] == correct:
             score += 1
+            print(f"{BOLD}Bravo !{RESET}", explanation)
         else:
-            print(f"{RED}Oups… la bonne réponse était {correct + 1}. {correct_text}. 🎯{RESET}")
+            print(f"Réponse attendue : {BOLD}{correct}{RESET}.", explanation)
 
-    total = len(questions)
     print(f"\n{BOLD}Score final : {score}/{total}{RESET}")
-    if score == total:
-        print(f"{GREEN}Bravo maestro, tu maîtrises la leçon ! 🎼🌟{RESET}")
-    elif score >= total / 2:
-        print(f"{CYAN}Beau travail, continue à t'entraîner. 🎶👍{RESET}")
-    else:
-        print(f"{RED}Pas de panique, relis la leçon et réessaie. 💪{RESET}")
-
     log_result("musique_cest_quoi", score / total * 100)
 
 
