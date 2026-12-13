@@ -50,6 +50,7 @@ from . import (
     physique_changements_etats,
     physique_proprietes_eau_liquide,
     sciences_vivant_non_vivant,
+    ocean_currents,
     star_wars_quiz,
 )
 
@@ -112,6 +113,7 @@ CATEGORIES = [
             physique_changements_etats,
             physique_proprietes_eau_liquide,
             sciences_vivant_non_vivant,
+            ocean_currents,
         ],
     ),
     (
