@@ -1,3 +1,4 @@
 windows-curses; platform_system == "Windows"
 prompt_toolkit>=3.0
 pyperclip>=1.8
+Pillow>=10

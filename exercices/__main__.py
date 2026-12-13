@@ -32,6 +32,7 @@ from . import (
     geometrie_notation,
     geometrie_triangle_isocele_angles_image,
     geographie_habiter_espaces_agricoles,
+    visual_memory,
     hist_test,
     histoire_prehistoire_neolithique,
     histoire_premiers_etats_premieres_ecritures,
@@ -142,6 +143,7 @@ CATEGORIES = [
         "Autres",
         [
             star_wars_quiz,
+            visual_memory,
         ],
     ),
 ]
