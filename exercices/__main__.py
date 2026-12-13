@@ -155,15 +155,10 @@ def update_and_restart() -> None:
     requirements = repo_dir / "requirements.txt"
     try:
         print("Recherche des mises à jour…", flush=True)
-        error = "Impossible de récupérer la mise à jour. Vérifiez la connexion et le dépôt Git."
+        error = "Impossible de récupérer la mise à jour. Consultez le message de Git ci-dessus."
         try:
-            subprocess.run(
-                ["git", "pull", "--ff-only"],
-                cwd=repo_dir,
-                check=True,
-                capture_output=True,
-                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
-            )
+            # Git and SSH must be able to prompt directly in the user's terminal.
+            subprocess.run(["git", "pull", "--ff-only"], cwd=repo_dir, check=True)
         except FileNotFoundError:
             print("Git est introuvable. Installez Git puis réessayez.")
             return

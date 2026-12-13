@@ -39,6 +39,14 @@ class UpdateTest(unittest.TestCase):
             sys.executable, [sys.executable, "-m", "exercices", "--demo"]
         )
 
+    def test_git_inherits_terminal_and_authentication_settings(self):
+        menu.update_and_restart()
+        pull = self.run.call_args_list[0]
+        self.assertFalse(pull.kwargs.get("capture_output"))
+        for setting in ("stdin", "stdout", "stderr", "env"):
+            with self.subTest(setting=setting):
+                self.assertNotIn(setting, pull.kwargs)
+
     def test_failed_steps_stop_and_return_to_menu(self):
         for step, error, message in (
             (1, FileNotFoundError(), "Git est introuvable"),
