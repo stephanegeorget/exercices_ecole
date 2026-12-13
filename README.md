@@ -17,6 +17,7 @@ Le menu propose plusieurs exercices :
 - `geometrie_triangle_isocele_angles_image` propose un quiz de géométrie très guidé (baby steps), inspiré d'une fiche photo, pour calculer des angles dans des triangles isocèles.
 - `musique_cest_quoi` propose une leçon colorée et un quiz pour découvrir la portée, les notes et les rythmes.
 - `sciences_vivant_non_vivant` propose une leçon et un quiz pour classer les éléments en vivant, naturel non vivant ou fabriqué par l'humain.
+- `ocean_currents` propose une enquête sur la dérive de canards en plastique, une leçon sur les courants marins et 15 questions vrai ou faux avec correction et reprise des erreurs.
 - `geographie_habiter_espaces_agricoles` propose une leçon et un quiz de 40 questions sur les espaces agricoles à faibles densités (Grandes Plaines et Bornéo).
 - `francais_cloze_dictations` fournit un atelier TUI pour créer et pratiquer des dictées à trous avec gestion des textes, des clozes et des tentatives élèves.
 - `francais_present_imperatif` propose une leçon et un quiz sur le présent de l'impératif.
