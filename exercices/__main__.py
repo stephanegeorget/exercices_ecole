@@ -205,6 +205,8 @@ def main():
 
         try:
             category_index = int(choice) - 1
+            if category_index < 0:
+                raise ValueError
             category_name, modules = CATEGORIES[category_index]
         except (ValueError, IndexError):
             print("Choix invalide\n")
@@ -218,6 +220,8 @@ def main():
 
             try:
                 module_index = int(sub_choice) - 1
+                if module_index < 0:
+                    raise ValueError
                 module = modules[module_index]
             except (ValueError, IndexError):
                 print("Choix invalide\n")
