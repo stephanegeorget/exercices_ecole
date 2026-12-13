@@ -31,11 +31,12 @@ TREBLE_CLEF = (
 
 # Vertical offsets are half-spaces from the top line, in treble clef.
 NOTES = [
-    {"name": name, "row": STAFF_TOP + offset, "col": 16 + 9 * i}
+    {"name": name, "row": STAFF_TOP + offset, "col": 14 + 8 * i}
     for i, (name, offset) in enumerate(
         (
             ("Do du bas", 10),
             ("Ré", 9),
+            ("Mi", 8),
             ("Fa", 7),
             ("Sol", 6),
             ("La", 5),
@@ -47,7 +48,7 @@ NOTES = [
 TOTAL_NOTES = len(NOTES)
 
 OPTION_LAYOUT = [
-    ["Fa", "Sol"],
+    ["Fa", "Sol", "Mi"],
     ["Do du haut", "Ré"],
     ["Si", "La", "Do du bas"],
 ]
