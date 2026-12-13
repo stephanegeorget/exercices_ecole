@@ -176,7 +176,8 @@ def ask_choice_with_navigation(
     if not sys.stdin.isatty():
         # Non-interactive environments: fall back to a simple prompt but keep
         # the spaced-out display for readability.
-        _render_choices(option_letters, choices, selected=-1, layout="vertical")
+        for letter, choice in zip(option_letters, choices):
+            print(f"{letter}) {choice}")
         return _handle_text_answer(input("Votre réponse (lettre) : "))
 
     layout = _pick_layout(choices, option_letters, horizontal_threshold)

@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+
+exercices/exercise_log.jsonl

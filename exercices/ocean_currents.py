@@ -1,5 +1,10 @@
 """Ocean currents lesson and true-or-false investigation."""
 
+import random
+
+from .logger import log_result
+from .utils import ask_choice_with_navigation, scroll_text
+
 DISPLAY_NAME = "Les courants marins – Où sont passés les canards ?"
 
 STORY = """Imagine qu’une caisse de canards en plastique tombe d’un bateau.
@@ -76,56 +81,62 @@ QUESTIONS = (
 )
 
 
-def ask(question):
-    statement, expected, explanation = question
-    print(statement)
+def choose(options):
+    """Return the chosen label or None when the student leaves the prompt."""
     while True:
-        reply = input("Vrai ou faux ? (V/F, 0 pour revenir au menu) ").strip().lower()
-        if reply == "0":
+        index, _, quit_requested = ask_choice_with_navigation(options, exit_keys=("q", "0"))
+        if quit_requested:
             return None
-        if reply in ("v", "vrai", "f", "faux"):
-            break
-        print("Écris V pour vrai ou F pour faux.")
-    correct = reply.startswith("v") == expected
-    print("Bravo !" if correct else "À revoir.", "Vrai." if expected else "Faux.", explanation)
-    return correct
+        if index is not None and 0 <= index < len(options):
+            return options[index]
+        print("Choix invalide. Réessaie.")
+
+
+def run_round(questions):
+    """Shuffle a fresh round and return missed questions, or None on early exit."""
+    missed = []
+    for number, question in enumerate(random.sample(questions, len(questions)), 1):
+        statement, expected, explanation = question
+        print(f"\nQuestion {number}/{len(questions)}\n{statement}")
+        options = ["Vrai", "Faux"]
+        random.shuffle(options)
+        answer = choose(options)
+        if answer is None:
+            return None
+        correct = "Vrai" if expected else "Faux"
+        if answer == correct:
+            print("Bravo !", explanation)
+        else:
+            missed.append(question)
+            print(f"À revoir. La bonne réponse est « {correct} ». {explanation}")
+    return missed
 
 
 def quiz():
-    missed = []
-    total = sum(map(len, QUESTIONS))
-    for (title, _), group in zip(LESSONS, QUESTIONS):
-        print(f"\n--- {title} ---")
-        for number, question in enumerate(group, 1):
-            print(f"\n{number}/{len(group)} ", end="")
-            result = ask(question)
-            if result is None:
-                return
-            if not result:
-                missed.append(question)
-    print(f"\nScore du premier essai : {total - len(missed)}/{total}")
-    if missed and input("Revoir les erreurs ? (O/N) ").strip().lower() in ("o", "oui"):
-        recovered = 0
-        for question in missed:
-            result = ask(question)
-            if result is None:
-                return
-            recovered += result
-        print(f"Réponses corrigées : {recovered}/{len(missed)}")
+    questions = [question for group in QUESTIONS for question in group]
+    missed = run_round(questions)
+    if missed is None:
+        return
+    total = len(questions)
+    score = total - len(missed)
+    print(f"\nScore du premier essai : {score}/{total}")
+    log_result("ocean_currents", score / total * 100)
+    if missed and choose(["Revoir mes erreurs", "Retour au menu"]) == "Revoir mes erreurs":
+        remaining = run_round(missed)
+        if remaining is not None:
+            print(f"Réponses corrigées : {len(missed) - len(remaining)}/{len(missed)}")
 
 
 def main():
     print(f"\n{DISPLAY_NAME}\n\n{STORY}")
     while True:
-        choice = input("\n1. Lire la leçon\n2. Vrai ou faux\n0. Retour\nTon choix : ").strip()
-        if choice == "0":
-            return
-        if choice == "1":
-            for title, lesson in LESSONS:
-                print(f"\n{title}\n\n{lesson}")
-                if input("\nEntrée pour continuer, 0 pour revenir au menu : ").strip() == "0":
-                    break
-        elif choice == "2":
+        print("\nQue veux-tu faire ?")
+        choice = choose(["Lire la leçon", "Vrai ou faux", "Retour"])
+        if choice == "Lire la leçon":
+            chapters = [f"{i}. {title}\n\n{text}" for i, (title, text) in enumerate(LESSONS, 1)]
+            scroll_text("\n\n".join([DISPLAY_NAME, STORY, *chapters]),
+                        hint="Tape 'q' pour revenir au menu des courants marins.")
+        elif choice == "Vrai ou faux":
             quiz()
         else:
-            print("Choisis 1, 2 ou 0.")
+            return
