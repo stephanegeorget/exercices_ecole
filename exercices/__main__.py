@@ -148,27 +148,60 @@ CATEGORIES = [
     ),
 ]
 
-def update_and_restart():
-    """Met à jour le dépôt et ses dépendances, puis redémarre le programme."""
-    repo_dir = Path(__file__).resolve().parent.parent
-    subprocess.run(["git", "pull"], cwd=repo_dir, check=False)
 
-    requirements_file = repo_dir / "requirements.txt"
-    if requirements_file.exists():
+def update_and_restart() -> None:
+    """Replace the running menu only after the updated package imports successfully."""
+    repo_dir = Path(__file__).resolve().parent.parent
+    requirements = repo_dir / "requirements.txt"
+    try:
+        print("Recherche des mises à jour…", flush=True)
+        error = "Impossible de récupérer la mise à jour. Vérifiez la connexion et le dépôt Git."
+        try:
+            subprocess.run(
+                ["git", "pull", "--ff-only"],
+                cwd=repo_dir,
+                check=True,
+                capture_output=True,
+                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+            )
+        except FileNotFoundError:
+            print("Git est introuvable. Installez Git puis réessayez.")
+            return
+
+        if requirements.exists():
+            print("Mise à jour des dépendances Python…", flush=True)
+            error = "Impossible d’installer les dépendances. Vérifiez la connexion et les droits d’installation."
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pip",
+                    "install",
+                    "--upgrade",
+                    "--no-input",
+                    "-r",
+                    str(requirements),
+                ],
+                cwd=repo_dir,
+                check=True,
+                capture_output=True,
+            )
+
+        # A fresh interpreter checks the new files, bypassing our loaded modules.
+        error = "Impossible de charger la nouvelle version. Le programme actuel reste ouvert."
         subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                "--upgrade",
-                "-r",
-                str(requirements_file),
-            ],
-            check=False,
+            [sys.executable, "-c", "import exercices.__main__"],
+            check=True,
+            capture_output=True,
         )
 
-    os.execv(sys.executable, [sys.executable] + sys.argv)
+        error = "Impossible de redémarrer. Relancez le programme avec « python -m exercices »."
+        print("Mise à jour terminée. Redémarrage…", flush=True)
+        os.execv(sys.executable, [sys.executable, "-m", "exercices", *sys.argv[1:]])
+    except (OSError, subprocess.CalledProcessError):
+        print(error)
+    except KeyboardInterrupt:
+        print("\nMise à jour interrompue. Retour au menu.")
 
 
 def _display_category_menu():
@@ -205,7 +238,7 @@ def main():
         update_index = len(CATEGORIES) + 1
         if choice == str(update_index):
             update_and_restart()
-            return
+            continue
 
         try:
             category_index = int(choice) - 1
