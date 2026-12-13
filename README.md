@@ -42,3 +42,9 @@ Sur Windows cette commande installe automatiquement `windows-curses`, nécessair
 ```bash
 python -m exercices
 ```
+
+## Mémoire visuelle
+
+Dans **Autres → Mémoire visuelle – Les formes cachées**, mémorise la place des formes sur trois images. Chaque image s’ouvre dans une fenêtre pendant huit secondes au maximum. Appuie sur **Entrée** pour la fermer plus tôt. Dans la console, tape **1**, **2** ou **3** pour répondre, **R** pour revoir l’image ou **0** pour quitter.
+
+Cet exercice utilise Pillow (installé avec `requirements.txt`) et Tkinter. Sous Windows, conserve l’option **Tcl/Tk et IDLE** lors de l’installation de Python. Sous Debian ou Ubuntu, installe au besoin le paquet `python3-tk`. La commande `python -m tkinter` permet de vérifier qu’une fenêtre s’ouvre. Les exercices en mode texte restent accessibles sans écran graphique.
