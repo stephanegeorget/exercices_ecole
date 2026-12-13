@@ -270,6 +270,7 @@ H = 7 × 0,25 × 9 × 4
 
     except KeyboardInterrupt:
         print("\nRetour au menu demandé.")
+        return
 
     percentage = score / total * 100
     print(f"\n{BOLD}Résultat final :{RESET} {score}/{total} ({percentage:.1f}%).")

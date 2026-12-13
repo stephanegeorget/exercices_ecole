@@ -219,6 +219,7 @@ def main() -> None:
     total_questions = 0
     stats: dict[str, Counter] = defaultdict(Counter)
 
+    review = []
     for block in BLOCK_ORDER:
         questions = _build_block_items(block)
         score, block_total = _run_block(block, questions, stats)
@@ -227,11 +228,7 @@ def main() -> None:
 
         pct = score / block_total * 100 if block_total else 0
         if pct < 75:
-            print("🛠️ Remédiation : 4 questions ciblées supplémentaires.")
-            remedial = questions[:4]
-            r_score, r_total = _run_block(f"{block} (remédiation)", remedial, stats)
-            total_score += r_score
-            total_questions += r_total
+            review.append((block, questions[:4]))
 
     percentage = total_score / total_questions * 100 if total_questions else 0.0
     print(f"\n🎯 Score global : {total_score}/{total_questions} ({percentage:.1f} %) ")
@@ -242,6 +239,10 @@ def main() -> None:
 
     _print_diagnostic(stats)
     log_result("francais_passe_compose_terminaisons", percentage)
+
+    for block, questions in review:
+        print("Entraînement supplémentaire hors score.")
+        _run_block(f"{block} (remédiation)", questions, defaultdict(Counter))
 
 
 if __name__ == "__main__":

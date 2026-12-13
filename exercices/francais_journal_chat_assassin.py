@@ -133,7 +133,7 @@ CHAPTERS = [
 ]
 
 
-def _run_chapter(chapter: dict[str, object]) -> tuple[int, int]:
+def _run_chapter(chapter: dict[str, object]) -> tuple[int, int] | None:
     score = 0
     questions = chapter["questions"]
 
@@ -144,7 +144,7 @@ def _run_chapter(chapter: dict[str, object]) -> tuple[int, int]:
 
         if quit_requested:
             print("\nRetour au menu des chapitres.\n")
-            return score, index - 1
+            return None
 
         correct_index = question["answer"]
         correct_letter = option_letters[correct_index]
@@ -173,9 +173,6 @@ def main() -> None:
     show_lesson(LESSON)
     print("\nAstuce : flèches + Entrée, ou lettre + Entrée. Tape 'q' pour revenir.")
 
-    total_score = 0
-    total_questions = 0
-
     while True:
         choice = _display_chapter_menu()
         if choice == "0":
@@ -189,14 +186,12 @@ def main() -> None:
             continue
 
         print(f"\n=== {chapter['title']} ===")
-        score, asked = _run_chapter(chapter)
-        total_score += score
-        total_questions += asked
+        result = _run_chapter(chapter)
+        if result is None:
+            continue
+        score, asked = result
         print(f"\nScore du chapitre : {score}/{asked}")
-
-    if total_questions:
-        percentage = total_score / total_questions * 100
-        log_result("francais_journal_chat_assassin", percentage)
+        log_result("francais_journal_chat_assassin", score / asked * 100)
 
 
 if __name__ == "__main__":

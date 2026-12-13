@@ -8,35 +8,30 @@ to append and parse.
 """
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import List
 
 LOG_FILE = Path(__file__).with_name("exercise_log.jsonl")
 
 
 def log_result(exercise: str, score: float | None) -> None:
-    """Append a result to the log file.
-
-    Parameters
-    ----------
-    exercise:
-        Name of the exercise.
-    score:
-        Final score as a percentage.  ``None`` may be used when the
-        concept of score does not apply.
-    """
+    """Save a completed percentage. An unscored activity creates no entry."""
+    if score is None:
+        return
 
     entry = {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "exercise": exercise,
         "score": score,
     }
-    with LOG_FILE.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(entry) + "\n")
+    try:
+        with LOG_FILE.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(entry) + "\n")
+    except OSError:
+        print("Impossible d’enregistrer le score. Vérifie les droits d’écriture.")
 
 
-def get_scores(exercise: str, limit: int | None = None) -> List[float]:
+def get_scores(exercise: str, limit: int | None = None) -> list[float]:
     """Return past scores for ``exercise``.
 
     Parameters
@@ -47,19 +42,29 @@ def get_scores(exercise: str, limit: int | None = None) -> List[float]:
         If provided, only the last ``limit`` scores are returned.
     """
 
-    if not LOG_FILE.exists():
+    names = [exercise]
+    if exercise == "anglais_alphabet_couleurs":
+        names.append("anglais_alphabet_presentation")
+
+    scores: list[float] = []
+    try:
+        with LOG_FILE.open("rb") as f:
+            for line in f:
+                try:
+                    data = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(data, dict) or data.get("exercise") not in names:
+                    continue
+                score = data.get("score")
+                if type(score) in (int, float) and 0 <= score <= 100:
+                    scores.append(float(score))
+    except FileNotFoundError:
+        return []
+    except OSError:
+        print("Impossible de lire l’historique des scores.")
         return []
 
-    scores: List[float] = []
-    with LOG_FILE.open("r", encoding="utf-8") as f:
-        for line in f:
-            try:
-                data = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if data.get("exercise") == exercise and isinstance(data.get("score"), (int, float)):
-                scores.append(float(data["score"]))
-
-    if limit is not None:
-        scores = scores[-limit:]
-    return scores
+    if limit is None:
+        return scores
+    return scores[-limit:] if limit > 0 else []

@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from exercices import visual_memory
+from exercices import logger, visual_memory
 from exercices.picture_viewer import PictureViewer
 
 
@@ -51,6 +51,13 @@ class PictureViewerTest(unittest.TestCase):
 
 
 class VisualMemoryTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        log = patch.object(logger, "LOG_FILE", Path(folder.name) / "scores.jsonl")
+        log.start()
+        self.addCleanup(log.stop)
+
     def run_rounds(self, replies, available=True):
         with patch.object(PictureViewer, "show", return_value=available) as show, \
              patch("builtins.input", side_effect=replies), \
@@ -64,13 +71,16 @@ class VisualMemoryTest(unittest.TestCase):
                          ["grid_1", "grid_1", "grid_2", "grid_3"])
         self.assertIn("Choix invalide.", output)
         self.assertIn("Ton score : 3/3", output)
+        self.assertEqual(logger.get_scores("visual_memory"), [100.0])
 
     def test_feedback_and_exit(self):
         _, output = self.run_rounds(["", "1", "0"])
         self.assertIn("le carré en haut à droite", output)
         self.assertNotIn("Ton score", output)
+        self.assertFalse(logger.LOG_FILE.exists())
 
     def test_no_display_no_question(self):
         _, output = self.run_rounds([""], available=False)
         self.assertIn("Impossible d’afficher", output)
         self.assertNotIn("Quelle forme", output)
+        self.assertFalse(logger.LOG_FILE.exists())

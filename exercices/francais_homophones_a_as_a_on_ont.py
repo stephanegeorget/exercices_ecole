@@ -112,7 +112,7 @@ EXERCISES = [
 ]
 
 
-def _run_exercise(exercise: dict[str, object]) -> tuple[int, int]:
+def _run_exercise(exercise: dict[str, object]) -> tuple[int, int] | None:
     score = 0
     questions = exercise["questions"]
     choices = exercise["choices"]
@@ -124,7 +124,7 @@ def _run_exercise(exercise: dict[str, object]) -> tuple[int, int]:
 
         if quit_requested:
             print("\nRetour au menu demandé. Fin de l'exercice.\n")
-            return score, index - 1
+            return None
 
         correct_index = question["answer"]
         correct_letter = option_letters[correct_index]
@@ -157,9 +157,6 @@ def main() -> None:
     show_lesson(LESSON)
     print("\nAstuce : utilise les flèches du clavier, puis Entrée, pour choisir.")
 
-    total_score = 0
-    total_questions = 0
-
     while True:
         choice = _display_exercise_menu()
         if choice == "0":
@@ -174,14 +171,12 @@ def main() -> None:
 
         print(f"\n=== {exercise['title']} ===")
         print(exercise["instruction"])
-        score, asked = _run_exercise(exercise)
-        total_score += score
-        total_questions += asked
+        result = _run_exercise(exercise)
+        if result is None:
+            continue
+        score, asked = result
         print(f"\nScore de l'exercice : {score}/{asked}")
-
-    if total_questions:
-        percentage = total_score / total_questions * 100
-        log_result("francais_homophones_a_as_a_on_ont", percentage)
+        log_result("francais_homophones_a_as_a_on_ont", score / asked * 100)
 
 
 if __name__ == "__main__":

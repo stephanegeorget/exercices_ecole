@@ -160,6 +160,7 @@ Tu vas refaire 4 exercices de la fiche, en 3 mini-questions chacun.
 
     except KeyboardInterrupt:
         print("\nRetour au menu demandé.")
+        return
 
     percentage = score / total * 100
     print(f"\n{BOLD}Résultat final :{RESET} {score}/{total} ({percentage:.1f}%).")
