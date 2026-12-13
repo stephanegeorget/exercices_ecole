@@ -1,24 +1,69 @@
-"""Leçon et quiz sur les cercles et les disques."""
+"""Circles and disks lesson and quiz."""
 
-from __future__ import annotations
-
-from .utils import ask_scored_choice, quiz_session, show_lesson
-from .logger import log_result
-from .randomization import shuffled, shuffled_question
-
-BOLD = "\033[1m"
-CYAN = "\033[96m"
-GREEN = "\033[92m"
-RED = "\033[91m"
-RESET = "\033[0m"
+from .quiz import Question, Quiz, QuizSession
+from .utils import BOLD, CYAN, RESET, show_lesson
 
 DISPLAY_NAME = "Géométrie : Cercles et disques"
 
+QUIZ = Quiz(
+    (
+        Question(
+            "Un cercle de centre O possède un rayon de 5 cm. Quelle est la longueur du diamètre ?",
+            choices=("2,5 cm", "5 cm", "10 cm"),
+            answer="10 cm",
+            explanation="Le diamètre vaut deux fois le rayon : 2 × 5 = 10 cm.",
+        ),
+        Question(
+            "Si M est un point du cercle de centre O et de rayon 3 cm, combien mesure OM ?",
+            choices=("3 cm", "6 cm", "On ne peut pas savoir"),
+            answer="3 cm",
+            explanation="Tous les points du cercle sont à la distance r du centre, ici 3 cm.",
+        ),
+        Question(
+            "Le point P vérifie OP = 2,8 cm alors que le cercle de centre O a un rayon de 3 cm. Où se situe P ?",
+            choices=(
+                "Sur le cercle",
+                "À l'intérieur du disque",
+                "À l'extérieur du disque",
+            ),
+            answer="À l'intérieur du disque",
+            explanation="Sa distance au centre est plus petite que le rayon, il appartient au disque mais pas au cercle.",
+        ),
+        Question(
+            "Quel segment correspond toujours à un diamètre ?",
+            choices=(
+                "Un segment reliant deux points quelconques du cercle",
+                "Un segment qui passe par O et relie deux points du cercle",
+                "Un segment partant de O et allant vers un point du cercle",
+            ),
+            answer="Un segment qui passe par O et relie deux points du cercle",
+            explanation="Un diamètre doit passer par le centre et relier deux points opposés du cercle.",
+        ),
+        Question(
+            "On sait que Q et R sont tous deux à 4 cm du point O. Que peut-on affirmer ?",
+            choices=(
+                "Q et R appartiennent au cercle de centre O et de rayon 4 cm",
+                "Q appartient au cercle mais R au disque",
+                "Ils sont à l'extérieur du disque",
+            ),
+            answer="Q et R appartiennent au cercle de centre O et de rayon 4 cm",
+            explanation="Deux points à la même distance r de O appartiennent au cercle de centre O et de rayon r.",
+        ),
+        Question(
+            "Lequel de ces énoncés est correct ?",
+            choices=(
+                "Le disque contient le cercle et tous les points situés à une distance strictement inférieure au rayon.",
+                "Le disque correspond uniquement à l'intérieur du cercle, sans sa frontière.",
+                "Le disque regroupe tous les points situés exactement à la distance r du centre.",
+            ),
+            answer="Le disque contient le cercle et tous les points situés à une distance strictement inférieure au rayon.",
+            explanation="Par définition, le disque contient le cercle (distance = r) et les points dont la distance est plus petite.",
+        ),
+    )
+)
 
-@quiz_session
+
 def main() -> None:
-    """Affiche la leçon sur les cercles et disques puis lance un quiz."""
-
     lesson = f"""
 {CYAN}{BOLD}🟢  Cercles et disques  🟢{RESET}
 
@@ -61,63 +106,8 @@ appartiennent au cercle de centre O et de rayon r.
 
     show_lesson(lesson)
 
-    questions = [
-        {
-            "prompt": "Un cercle de centre O possède un rayon de 5 cm. Quelle est la longueur du diamètre ?",
-            "choices": ["2,5 cm", "5 cm", "10 cm"],
-            "answer": 2,
-            "explanation": "Le diamètre vaut deux fois le rayon : 2 × 5 = 10 cm.",
-        },
-        {
-            "prompt": "Si M est un point du cercle de centre O et de rayon 3 cm, combien mesure OM ?",
-            "choices": ["3 cm", "6 cm", "On ne peut pas savoir"],
-            "answer": 0,
-            "explanation": "Tous les points du cercle sont à la distance r du centre, ici 3 cm.",
-        },
-        {
-            "prompt": "Le point P vérifie OP = 2,8 cm alors que le cercle de centre O a un rayon de 3 cm. Où se situe P ?",
-            "choices": ["Sur le cercle", "À l'intérieur du disque", "À l'extérieur du disque"],
-            "answer": 1,
-            "explanation": "Sa distance au centre est plus petite que le rayon, il appartient au disque mais pas au cercle.",
-        },
-        {
-            "prompt": "Quel segment correspond toujours à un diamètre ?",
-            "choices": ["Un segment reliant deux points quelconques du cercle", "Un segment qui passe par O et relie deux points du cercle", "Un segment partant de O et allant vers un point du cercle"],
-            "answer": 1,
-            "explanation": "Un diamètre doit passer par le centre et relier deux points opposés du cercle.",
-        },
-        {
-            "prompt": "On sait que Q et R sont tous deux à 4 cm du point O. Que peut-on affirmer ?",
-            "choices": ["Q et R appartiennent au cercle de centre O et de rayon 4 cm", "Q appartient au cercle mais R au disque", "Ils sont à l'extérieur du disque"],
-            "answer": 0,
-            "explanation": "Deux points à la même distance r de O appartiennent au cercle de centre O et de rayon r.",
-        },
-        {
-            "prompt": "Lequel de ces énoncés est correct ?",
-            "choices": [
-                "Le disque contient le cercle et tous les points situés à une distance strictement inférieure au rayon.",
-                "Le disque correspond uniquement à l'intérieur du cercle, sans sa frontière.",
-                "Le disque regroupe tous les points situés exactement à la distance r du centre.",
-            ],
-            "answer": 0,
-            "explanation": "Par définition, le disque contient le cercle (distance = r) et les points dont la distance est plus petite.",
-        },
-    ]
-
     print("Choisis la bonne réponse :")
-
-    score = 0
-    for index, question in enumerate(shuffled(questions), start=1):
-        question = shuffled_question(question)
-        print(f"\nQuestion {index} : {question['prompt']}")
-        if ask_scored_choice(question["choices"], question["answer"]):
-            score += 1
-        else:
-            print(f"{CYAN}Rappel : {question['explanation']}{RESET}")
-
-    total = len(questions)
-    print(f"\n{BOLD}Score final : {score}/{total}{RESET}")
-    log_result("geometrie_cercles_disques", score / total * 100)
+    QuizSession("geometrie_cercles_disques", QUIZ).run()
 
 
 if __name__ == "__main__":
