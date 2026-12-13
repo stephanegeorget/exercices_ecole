@@ -1,4 +1,4 @@
-"""Tests de navigation dans les menus."""
+"""Menu navigation tests."""
 
 import unittest
 from unittest.mock import Mock, patch
@@ -8,7 +8,7 @@ from exercices import __main__ as menu
 
 class MenuTest(unittest.TestCase):
     def test_invalid_choices_then_valid_exercise(self):
-        exercise = Mock(DISPLAY_NAME="Exercice")
+        exercise = Mock(DISPLAY_NAME="Exercise")
         categories = [("A", [exercise, exercise]), ("B", [exercise])]
         choices = ["-1", "00", "3x", "4", "1", "-1", "00", "3", "1", "0", "0"]
         with patch.object(menu, "CATEGORIES", categories), \
